@@ -11,6 +11,9 @@ utils/booster_msgs
 utils/booster_ros2_interface
 utils/vision_interface
 
+# K1 camera bag recordings (large binaries, created by utils/scripts/record_vision.py)
+utils/scripts/booster_camera_recording/
+
 # Python cache
 __pycache__/
 *.pyc
