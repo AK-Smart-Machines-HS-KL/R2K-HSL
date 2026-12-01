@@ -61,13 +61,22 @@ def main():
         default=f"rec_{datetime.now():%Y%m%d_%H%M%S}",
         help="Recording name (becomes a subfolder of booster_camera_recording/). "
              "Default: timestamp-based name rec_YYYYMMDD_HHMMSS.")
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=DEFAULT_DURATION_S,
+        metavar="SECONDS",
+        help="Recording length in seconds. Default: 15.")
     args = parser.parse_args()
 
     if not VALID_NAME.match(args.name):
         sys.exit(f"ERROR: invalid recording name '{args.name}'. "
                  "Allowed: letters, digits, '.', '_', '-' (must start with a letter or digit).")
 
-    record_topics_for_duration(args.name, DEFAULT_DURATION_S)
+    if args.duration <= 0:
+        sys.exit(f"ERROR: duration must be > 0 seconds (got {args.duration}).")
+
+    record_topics_for_duration(args.name, args.duration)
 
 if __name__ == "__main__":
     main()
