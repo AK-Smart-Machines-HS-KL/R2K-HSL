@@ -9,8 +9,8 @@ Helper scripts for building, deploying, recording, and replaying camera data on 
 | `build_vision.sh` | Clean rebuild of vision + interface packages on the dev machine. Symlinks msg packages from `core/src/ros2_ws/src/` into `utils/`, then runs `colcon build --packages-select vision_interface booster_interface booster_msgs vision`. Accepts extra colcon args (e.g. `./build_vision.sh --cmake-args -DBUILD_CALIBRATION=ON`). |
 | `deploy_vision.sh` | Deploys the vision node + `vision_interface` msg package to a K1 robot. Copies source + model engines via rsync, then builds on-robot via colcon (sourcing vendor SDK from `/opt/booster/`). No auto-start — run `ros2 launch vision launch.py` manually after deploy. Usage: `./deploy_vision.sh <Robot_IP> [Robot_User]`. |
 | `n12_converter.py` | ROS 2 node that subscribes to `/boostercamera/head/rgb` (NV12 encoding), converts to `rgb8` via OpenCV, and publishes on `/boostercamera/head/rgb_converted`. Needed because `rqt_image_view` cannot display NV12-encoded images directly. |
-| `record_vision.py` | Records 15 seconds of `/boostercamera/head/rgb`, `/boostercamera/head/depth`, `/boostercamera/head/rgb/camera_info` to a ros2 bag directory named `booster_camera_recording/`. Sends SIGINT for clean bag closure. Edit `DURATION` and `OUTPUT_NAME` constants at the top of the file to customize. |
-| `booster_camera_recording/` | Sample ros2 bag recording (14.3s, 879 messages, ~250MB). Contains `booster_camera_recording_0.db3` (sqlite3 storage) + `metadata.yaml`. 293 messages per topic. Gitignored (large binary) — record fresh bags with `record_vision.py` as needed. |
+| `record_vision.py` | Records 15 seconds of `/boostercamera/head/rgb`, `/boostercamera/head/depth`, `/boostercamera/head/rgb/camera_info`, and `/head_pose` (head pose consumed by the vision node for pose estimation) to a ros2 bag directory named `booster_camera_recording/`. Sends SIGINT for clean bag closure. Edit `DURATION` and `OUTPUT_NAME` constants at the top of the file to customize. |
+| `booster_camera_recording/` | Sample ros2 bag recording (14.3s, 879 messages, ~250MB). Contains `booster_camera_recording_0.db3` (sqlite3 storage) + `metadata.yaml`. 293 messages per topic. Recorded before `/head_pose` was added to the topic list — contains no head pose messages. Gitignored (large binary) — record fresh bags with `record_vision.py` as needed. |
 
 ## Replaying a Ros2 Bag and Viewing in rqt_image_view
 
@@ -86,4 +86,4 @@ source ~/Workspace/R2K-HSL/utils/install/setup.bash
 ros2 launch vision launch.py sim:=true
 ```
 
-The vision node subscribes to the same `/boostercamera/head/*` topics and will process the replayed frames. Note that head pose (`/head_pose`) is not in the bag, so pose estimation will use stale/zero head pose unless you also replay or publish that topic.
+The vision node subscribes to the same `/boostercamera/head/*` topics and will process the replayed frames. Fresh bags recorded with `record_vision.py` also contain `/head_pose`, so the vision node gets correct head pose during replay. (The checked-in sample bag predates this change and has no `/head_pose` messages — replaying it still yields stale/zero head pose; record a fresh bag on the K1.)

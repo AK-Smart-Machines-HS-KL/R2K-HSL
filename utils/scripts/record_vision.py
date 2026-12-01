@@ -11,14 +11,15 @@ def record_topics_for_duration():
     topics = [
         "/boostercamera/head/rgb",
         "/boostercamera/head/depth",
-        "/boostercamera/head/rgb/camera_info"
+        "/boostercamera/head/rgb/camera_info",
+        "/head_pose"
     ]
 
     # Construct the command based on the ROS version
     # ROS 2 saves bags as a directory
     cmd = ["ros2", "bag", "record", "-o", OUTPUT_NAME] + topics
 
-    print(f"Starting {ROS_VERSION} bag recording for {DURATION} seconds...")
+    print(f"Starting ROS 2 bag recording for {DURATION} seconds...")
     print(f"Command: {' '.join(cmd)}")
     
     # Start the recording process
