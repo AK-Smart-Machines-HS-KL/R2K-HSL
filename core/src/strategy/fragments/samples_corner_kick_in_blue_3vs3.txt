@@ -1,0 +1,113 @@
+--- EXAMPLE 1: SHORT CORNER - UPPER SIDE (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": 2.7},
+  "blue_3": {"x": 3.3, "y": 2.1},
+  "red_1": {"x": 2.0, "y": 0.0},
+  "red_2": {"x": 2.5, "y": -1.0},
+  "red_3": {"x": 3.5, "y": 0.5}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 3.3, "target_y": 2.1},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 3.3, "y": 2.1}
+  }
+}
+
+--- EXAMPLE 2: SHORT CORNER - LOWER SIDE (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": -2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": -2.7},
+  "blue_3": {"x": 3.4, "y": -2.0},
+  "red_1": {"x": 2.0, "y": 0.0},
+  "red_2": {"x": 2.5, "y": 1.0},
+  "red_3": {"x": 3.2, "y": -0.5}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 3.4, "target_y": -2.0},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 3.4, "y": -2.0}
+  }
+}
+
+--- EXAMPLE 3: SHORT CORNER - CENTRAL PASSING LANE BLOCKED (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": 2.7},
+  "blue_3": {"x": 3.2, "y": 2.5},
+  "red_1": {"x": 3.5, "y": 1.0},
+  "red_2": {"x": 2.8, "y": 0.3},
+  "red_3": {"x": 3.7, "y": -0.8}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 3.2, "target_y": 2.5},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 3.2, "y": 2.5}
+  }
+}
+
+--- EXAMPLE 4: LONG CORNER - CENTRAL CROSS (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": 2.7},
+  "blue_3": {"x": 3.0, "y": 0.7},
+  "red_1": {"x": 4.1, "y": -0.5},
+  "red_2": {"x": 2.1, "y": 0.1},
+  "red_3": {"x": 3.0, "y": -1.2}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 3.0, "target_y": 0.7},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 3.0, "y": 0.7}
+  }
+}
+
+--- EXAMPLE 5: LONG CORNER - DIRECT SHOT (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": -2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": -2.7},
+  "blue_3": {"x": 3.3, "y": -0.9},
+  "red_1": {"x": 4.0, "y": 1.1},
+  "red_2": {"x": 3.2, "y": -2.0},
+  "red_3": {"x": 2.5, "y": 0.3}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick"},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 3.5, "y": -0.4}
+  }
+}
+
+--- EXAMPLE 6: LONG CORNER - DIAGONAL PASS (blue restart, 3vs3) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": -2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": -2.7},
+  "blue_3": {"x": 2.8, "y": 1.0},
+  "red_1": {"x": 3.2, "y": -1.0},
+  "red_2": {"x": 4.0, "y": 0.4},
+  "red_3": {"x": 2.2, "y": -1.5}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 2.8, "target_y": 1.0},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 2.8, "y": 1.0}
+  }
+}

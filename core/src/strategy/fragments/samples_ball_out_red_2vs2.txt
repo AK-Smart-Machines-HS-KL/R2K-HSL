@@ -1,0 +1,47 @@
+--- EXAMPLE 1: OPPONENT THROW-IN - UPPER SIDELINE (red restart, 2vs2) ---
+INPUT: {
+  "match_state": {"status": "ball_out", "restart_team": "red"},
+  "soccer_ball": {"x": 1.2, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 0.0, "y": 0.5},
+  "red_1": {"x": 1.1, "y": 2.55},
+  "red_2": {"x": 1.5, "y": 0.9}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "defender", "action": "Move", "x": 0.8, "y": 0.7}
+  }
+}
+
+--- EXAMPLE 2: OPPONENT THROW-IN - LOWER SIDELINE (red restart, 2vs2) ---
+INPUT: {
+  "match_state": {"status": "ball_out", "restart_team": "red"},
+  "soccer_ball": {"x": 0.5, "y": -2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": -0.5, "y": -0.2},
+  "red_1": {"x": 0.5, "y": -2.6},
+  "red_2": {"x": 1.5, "y": -0.9}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "defender", "action": "Move", "x": 0.3, "y": -0.5}
+  }
+}
+
+--- EXAMPLE 3: OPPONENT THROW-IN - NEAR BLUE GOAL (red restart, 2vs2) ---
+INPUT: {
+  "match_state": {"status": "ball_out", "restart_team": "red"},
+  "soccer_ball": {"x": -3.0, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": -2.0, "y": 0.0},
+  "red_1": {"x": -2.95, "y": 2.6},
+  "red_2": {"x": -1.6, "y": 0.6}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "defender", "action": "Move", "x": -1.8, "y": 0.1}
+  }
+}

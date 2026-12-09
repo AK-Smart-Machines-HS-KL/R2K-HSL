@@ -1,0 +1,52 @@
+--- EXAMPLE 1: DEFENDING OPPONENT CORNER KICK (corner_kick_in, red restart, 2vs2) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "red"},
+  "soccer_ball": {"x": -4.3, "y": 2.8},
+  "blue_1": {"x": -3.8, "y": 0.0},
+  "blue_2": {"x": -1.0, "y": 1.3},
+  "red_1": {"x": -3.7, "y": 2.1},
+  "red_2": {"x": -2.3, "y": 1.2}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {
+      "role": "goalie",
+      "action": "Move",
+      "x": -4.0,
+      "y": 0.0
+    },
+    "blue_2": {
+      "role": "defender",
+      "action": "Move",
+      "x": -2.0,
+      "y": 1.2
+    }
+  }
+}
+
+--- EXAMPLE 2: DEFENDING LOWER CORNER KICK (corner_kick_in, red restart, 2vs2) ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "red"},
+  "soccer_ball": {"x": -4.3, "y": -2.8},
+  "blue_1": {"x": -3.7, "y": -0.2},
+  "blue_2": {"x": -1.5, "y": -1.0},
+  "red_1": {"x": -3.6, "y": -2.0},
+  "red_2": {"x": -2.2, "y": -1.4}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {
+      "role": "goalie",
+      "action": "Move",
+      "x": -4.0,
+      "y": 0.0
+    },
+    "blue_2": {
+      "role": "defender",
+      "action": "Move",
+      "x": -2.0,
+      "y": -0.9
+    }
+  }
+}
+
