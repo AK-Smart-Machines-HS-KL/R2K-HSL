@@ -1,0 +1,46 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    position_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+position_controller:
+  ros__parameters:
+    joints:
+      - aahead_yaw_joint
+      - aahead_pitch_joint
+      - aaleft_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_elbow_pitch_joint
+      - left_elbow_yaw_joint
+      - aaright_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_elbow_pitch_joint
+      - right_elbow_yaw_joint
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_pitch_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_pitch_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    # R2K: erlaubt Trajektorien, die nur einen Teil der 22 Gelenke setzen.
+    # Ohne diese Zeile wird jedes Kopf-Only-Ziel mit INVALID_GOAL abgelehnt.
+    allow_partial_joints_goal: true
+ign_ros2_control:
+  ros__parameters:
+    position_proportional_gain: 50.0

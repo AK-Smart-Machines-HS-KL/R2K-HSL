@@ -1,0 +1,44 @@
+import time
+import rclpy
+from rclpy.node import Node
+from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+from builtin_interfaces.msg import Duration
+
+class GazeboHeadShaker(Node):
+    def __init__(self):
+        super().__init__('gazebo_head_shaker')
+        self.pub = self.create_publisher(JointTrajectory, '/position_controller/joint_trajectory', 10)
+
+    def send_shake(self):
+        # Warten, bis der position_controller den Publisher entdeckt hat
+        self.get_logger().info('Warte auf Verbindung zum position_controller...')
+        while self.pub.get_subscription_count() == 0:
+            rclpy.spin_once(self, timeout_sec=0.1)
+
+        msg = JointTrajectory()
+        msg.joint_names = ['aahead_yaw_joint']
+
+        # Bewegungen: links -> rechts -> links -> Mitte
+        targets = [(0.8, 1), (-0.8, 2), (0.8, 3), (-0.8, 4), (0.0, 5)]
+        for pos, sec in targets:
+            point = JointTrajectoryPoint()
+            point.positions = [pos]
+            point.time_from_start = Duration(sec=sec, nanosec=0)
+            msg.points.append(point)
+
+        self.pub.publish(msg)
+        self.get_logger().info('Kopfschütteln gesendet!')
+
+        # Kurz weiterlaufen lassen, damit ROS 2 die Nachricht sicher abschickt
+        for _ in range(10):
+            rclpy.spin_once(self, timeout_sec=0.1)
+
+def main():
+    rclpy.init()
+    node = GazeboHeadShaker()
+    node.send_shake()
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
