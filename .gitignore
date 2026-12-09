@@ -82,3 +82,11 @@ core/docs/workshop v6.2/
 
 # Distribution artifacts (shared individually — never in the public repo)
 core/docs/opencode-team-package.tar.gz
+
+# K1 motion board — training artifacts and runtime files (never in git).
+# NOTE: policy.pt (TorchScript deployment checkpoints) stays committable.
+utils/motion_board/**/events.out.tfevents.*
+utils/motion_board/**/model_*.pt
+utils/motion_board/logs/
+utils/motion_board/board.log
+

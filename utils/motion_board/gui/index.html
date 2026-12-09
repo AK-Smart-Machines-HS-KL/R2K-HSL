@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>K1 Motion Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #12141a; --panel: #1b1f27; --edge: #2a2f3a; --fg: #d7dce5;
+  --ok: #37c871; --warn: #e6b93c; --bad: #e05c5c; --accent: #4f8cff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 14px/1.45 "JetBrains Mono", ui-monospace, monospace; }
+header { display: flex; gap: 12px; align-items: center; padding: 10px 16px;
+         border-bottom: 1px solid var(--edge); flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0; letter-spacing: 2px; }
+.badge { padding: 2px 10px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+.badge.IDLE { background: #303641; } .badge.PREPARING { background: #7a5b1e; }
+.badge.ARMED { background: #1e5b7a; } .badge.PLAYING { background: var(--ok); color: #10240f; }
+.badge.FAULT { background: var(--bad); color: #fff; }
+main { display: grid; grid-template-columns: 340px 1fr; gap: 12px; padding: 12px 16px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 12px; }
+.panel h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: 1.5px;
+            color: #8a93a5; text-transform: uppercase; }
+button { font: inherit; background: #262b36; color: var(--fg); border: 1px solid var(--edge);
+         border-radius: 4px; padding: 8px 0; width: 100%; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.35; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: bold; }
+select { width: 100%; font: inherit; background: #262b36; color: var(--fg);
+         border: 1px solid var(--edge); border-radius: 4px; padding: 8px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.kv { display: flex; justify-content: space-between; padding: 2px 0; }
+.kv .k { color: #8a93a5; }
+.warn { color: var(--warn); } .bad { color: var(--bad); } .ok { color: var(--ok); }
+#toasts { position: fixed; right: 14px; bottom: 14px; display: flex;
+          flex-direction: column; gap: 8px; max-width: 340px; }
+.toast { background: #262b36; border: 1px solid var(--edge); border-left: 3px solid var(--accent);
+         padding: 8px 12px; border-radius: 4px; animation: fade 6s forwards; }
+.toast.error { border-left-color: var(--bad); }
+@keyframes fade { 0% {opacity: 0;} 8% {opacity: 1;} 85% {opacity: 1;} 100% {opacity: 0;} }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--edge); }
+th { color: #8a93a5; font-weight: normal; }
+td.name, th.name { text-align: left; }
+.bar { display: inline-block; height: 8px; background: var(--accent); border-radius: 2px; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.keys button { padding: 12px 0; }
+.keys button.held { background: var(--ok); color: #10240f; border-color: var(--ok); }
+.cmdgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.cmd { text-align: center; }
+.cmd .v { font-size: 17px; font-weight: bold; }
+.cmd .n { font-size: 10px; color: #8a93a5; }
+#telehint { font-size: 11px; color: #8a93a5; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>K1 MOTION BOARD</h1>
+  <span id="state" class="badge IDLE">IDLE</span>
+  <span id="policy" style="color:#8a93a5">no policy</span>
+  <span id="fault" class="bad" hidden></span>
+</header>
+<main>
+  <div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Policy</h2>
+      <select id="polsel"></select>
+      <button id="load" style="margin-top:8px">LOAD</button>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Command</h2>
+      <div class="row">
+        <button id="arm" class="primary">ARM</button>
+        <button id="play" class="primary" disabled>PLAY</button>
+      </div>
+      <div class="row" style="grid-template-columns: 1fr 1fr">
+        <button id="stop" disabled>ZERO CMD</button>
+        <button id="damp" class="danger">DAMP</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Teleop (vx / vy / vyaw)</h2>
+      <div class="cmdgrid">
+        <div class="cmd"><div class="v" id="vx">0.00</div><div class="n">vx m/s</div></div>
+        <div class="cmd"><div class="v" id="vy">0.00</div><div class="n">vy m/s</div></div>
+        <div class="cmd"><div class="v" id="vyaw">0.00</div><div class="n">vyaw rad/s</div></div>
+      </div>
+      <div class="keys">
+        <button data-key="w">w +vx</button><button data-key="a">a +vy</button><button data-key="q">q +wz</button>
+        <button data-key="s">s -vx</button><button data-key="d">d -vy</button><button data-key="e">e -wz</button>
+        <button data-key="space" style="grid-column: span 3">SPACE zero</button>
+      </div>
+      <div id="telehint">HOLD to walk — RELEASE to stop (ramps, policy keeps balancing)</div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Booster remote</h2>
+      <div id="remotestat" style="margin-bottom:6px">—</div>
+      <div style="font-size:11px;color:#8a93a5">
+        R2+Start = ARM · RS click = zero cmd · left stick vx/vy · right stick vyaw<br>
+        vendor (untouched): L2+Back=damp · L2+Start=prep · R2+A=walk · A/B/X/Y=skills
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Telemetry</h2>
+      <div id="tele"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Joints (22 — JointIndexK1 order)</h2>
+    <table>
+      <thead><tr><th class="name">joint</th><th>q rad</th><th>dq</th><th>temp C</th>
+      <th>kp</th><th>lost</th></tr></thead>
+      <tbody id="joints"></tbody>
+    </table>
+  </div>
+</main>
+<div id="toasts"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const JOINTS = ["head_yaw","head_pitch","l_sh_pitch","l_sh_roll","l_elb_pitch","l_elb_yaw",
+  "r_sh_pitch","r_sh_roll","r_elb_pitch","r_elb_yaw","l_hip_pitch","l_hip_roll","l_hip_yaw",
+  "l_knee","l_ank_pitch","l_ank_roll","r_hip_pitch","r_hip_roll","r_hip_yaw","r_knee",
+  "r_ank_pitch","r_ank_roll"];
+let last = null;
+let loadedPolicy = null;
+
+function toast(msg, err) {
+  const el = document.createElement("div");
+  el.className = "toast" + (err ? " error" : "");
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}
+
+async function post(route, payload) {
+  try {
+    const res = await fetch("/api/" + route, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json();
+    if (!data.ok) toast(route + ": " + data.message, true);
+    else if (data.message && !route.startsWith("teleop")) toast(route + ": " + data.message);
+    return data.ok;
+  } catch (e) { toast("network: " + e.message, true); return false; }
+}
+
+async function refreshPolicies() {
+  try {
+    const st = await (await fetch("/api/state")).json();
+    const sel = $("polsel");
+    sel.innerHTML = "";
+    (st.policies || []).forEach((p) => {
+      const o = document.createElement("option");
+      o.value = p; o.textContent = p;
+      sel.appendChild(o);
+    });
+    if (!st.policies || st.policies.length === 0) {
+      const o = document.createElement("option");
+      o.textContent = "(no policy packages)"; sel.appendChild(o);
+      sel.disabled = true; $("load").disabled = true;
+    }
+  } catch (e) { toast("state fetch failed: " + e.message, true); }
+}
+
+function render(s) {
+  last = s;
+  const badge = $("state");
+  badge.textContent = s.state;
+  badge.className = "badge " + s.state;
+  $("fault").hidden = !s.fault_reason;
+  $("fault").textContent = s.fault_reason || "";
+  if (s.policy) {
+    loadedPolicy = s.policy.name;
+    $("policy").textContent = s.policy.name + "  obs=" + s.policy.obs_dim +
+      "  " + s.policy.policy_joint_count + "j  " + s.policy.rate_hz + "Hz";
+  } else {
+    loadedPolicy = null;
+    $("policy").textContent = "no policy";
+  }
+  const armed = s.state === "ARMED" || s.state === "PLAYING";
+  $("arm").disabled = !(s.state === "IDLE" && loadedPolicy && s.stand_secured);
+  $("play").disabled = s.state !== "ARMED";
+  $("stop").disabled = s.state !== "PLAYING";
+  $("vx").textContent = s.cmd.vx.toFixed(2);
+  $("vy").textContent = s.cmd.vy.toFixed(2);
+  $("vyaw").textContent = s.cmd.vyaw.toFixed(2);
+  const t = s.telemetry || {};
+  const r = s.remote || {};
+  const rstat = $("remotestat");
+  if (r.active) {
+    const tg = r.target || {};
+    const btns = (r.buttons || []).join("+") || "—";
+    rstat.innerHTML =
+      `<div class="kv"><span class="k">status</span><span class="ok">ACTIVE</span></div>` +
+      `<div class="kv"><span class="k">target</span><span>${(tg.vx||0).toFixed(2)} / ${(tg.vy||0).toFixed(2)} / ${(tg.vyaw||0).toFixed(2)}</span></div>` +
+      `<div class="kv"><span class="k">buttons</span><span>${btns}</span></div>`;
+  } else {
+    rstat.innerHTML =
+      `<div class="kv"><span class="k">status</span><span>${r.last_seen_s ? "last seen " + r.last_seen_s + "s ago" : "not connected"}</span></div>`;
+  }
+  const rows = [
+    ["low_state", (t.low_state_hz || 0).toFixed(0) + " Hz" + (t.low_state_stale ? " ⚠ STALE" : "")],
+    ["loop", (t.loop_hz || 0).toFixed(0) + " Hz"],
+    ["fall", t.fall_down_state === null ? "?" : t.fall_down_state],
+    ["roll", t.roll === undefined ? "?" : t.roll.toFixed(3) + " rad"],
+    ["pitch", t.pitch === undefined ? "?" : t.pitch.toFixed(3) + " rad"],
+    ["temp", t.temp_min === undefined ? "?" : t.temp_min + " .. " + t.temp_max + " C"],
+    ["run", s.run && s.run.id ? s.run.id : "—"],
+    ["in state", s.seconds_in_state + " s"],
+  ];
+  $("tele").innerHTML = rows.map(([k, v]) =>
+    `<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`).join("") +
+    (t.warnings || []).map((w) => `<div class="kv warn"><span class="k">warn</span><span>${w}</span></div>`).join("");
+  if (s.joints) {
+    $("joints").innerHTML = s.joints.map((j, i) =>
+      `<tr><td class="name">${JOINTS[i]}</td><td>${j.q.toFixed(3)}</td><td>${j.dq.toFixed(2)}</td>` +
+      `<td class="${j.temperature >= 60 ? "bad" : j.temperature >= 45 ? "warn" : ""}">${j.temperature}</td>` +
+      `<td><span class="bar" style="width:${Math.min(j.kp, 350) / 3.5}%"></span></td>` +
+      `<td>${j.lost}</td></tr>`).join("");
+  }
+}
+
+$("load").onclick = async () => { await post("load", {policy: $("polsel").value}); };
+$("arm").onclick = () => post("arm");
+$("play").onclick = () => post("play");
+$("stop").onclick = () => post("stop");
+$("damp").onclick = () => post("damp");
+document.querySelectorAll(".keys button").forEach((b) => {
+  const k = b.dataset.key;
+  b.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    b.classList.add("held");
+    post("teleop", {key: k, event: "down"});
+  });
+  const release = () => {
+    if (b.classList.contains("held")) {
+      b.classList.remove("held");
+      post("teleop", {key: k, event: "up"});
+    }
+  };
+  b.addEventListener("pointerup", release);
+  b.addEventListener("pointerleave", release);
+  b.addEventListener("pointercancel", release);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const k = e.key === " " ? "space" : e.key.toLowerCase();
+  if (("wasdqe".includes(k) && k.length === 1) || k === "space") {
+    if (!e.repeat) post("teleop", {key: k, event: "down"});
+    e.preventDefault();
+  }
+});
+window.addEventListener("keyup", (e) => {
+  const k = e.key === " " ? "space" : e.key.toLowerCase();
+  if (("wasdqe".includes(k) && k.length === 1) || k === "space") {
+    post("teleop", {key: k, event: "up"});
+  }
+});
+window.addEventListener("blur", () => {
+  ["w", "a", "s", "d", "q", "e"].forEach((k) => post("teleop", {key: k, event: "up"}));
+});
+
+refreshPolicies();
+const es = new EventSource("/api/telemetry");
+es.onmessage = (ev) => { try { render(JSON.parse(ev.data)); } catch (e) {} };
+es.onerror = () => { $("state").textContent = "OFFLINE"; $("state").className = "badge FAULT"; };
+</script>
+</body>
+</html>

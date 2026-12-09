@@ -1,0 +1,74 @@
+{
+  "name": "Walk",
+  "description": "mjlab AMP velocity policy (Mjlab-Velocity-Flat-Amp-DA-Muon-Booster-K1), 30k iters, trained on zwo028-RLMaker 2026-11-28. All values transcribed from params/env.yaml + params/agent.yaml + the mjlab K1 XML (github.com/IntelligentRoboticsLab/booster_mjlab). Joint order: mjlab XML == JointIndexK1 (identity, verified against the ONNX obs-normalizer mirror statistics).",
+  "policy_file": "2026-11-28_23-41-37.onnx",
+  "policy_backend_hint": "onnx — obs normalizer is baked INSIDE the graph; the board must feed raw pre-normalizer obs exactly as assembled below",
+
+  "rate_hz": 50,
+
+  "policy_joint_to_k1_index": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+  "policy_joint_names_hint": "all 22 K1 joints driven; mjlab XML order: head_yaw head_pitch l_sh_pitch l_sh_roll l_elb_pitch l_elb_yaw r_sh_pitch r_sh_roll r_elb_pitch r_elb_yaw l_hip_pitch l_hip_roll l_hip_yaw l_knee l_ankle_pitch l_ankle_roll r_hip_pitch r_hip_roll r_hip_yaw r_knee r_ankle_pitch r_ankle_roll",
+
+  "hold_joints": {
+    "kp": 4.0,
+    "kd": 1.0,
+    "comment": "unused — the policy drives all 22 joints"
+  },
+
+  "default_joint_pos": [0.0, 0.0, 0.0, -1.4, 0.0, -0.4, 0.0, 1.4, 0.0, 0.4, -0.4, 0.0, 0.0, 0.8, -0.4, 0.0, -0.4, 0.0, 0.0, 0.8, -0.4, 0.0],
+
+  "action": {
+    "scale": [0.375, 0.375, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.2125, 0.2375, 0.1196875, 0.35, 0.1915, 0.1915, 0.2125, 0.2375, 0.1196875, 0.35, 0.1915, 0.1915],
+    "clip_rad": 2.0,
+    "blend_in_s": 0.5,
+    "tau_ff": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "comment": "per-joint scale from env.yaml actions.joint_pos.scale (head 0.375, shoulder/elbow 0.35, hip_pitch 0.2125, hip_roll 0.2375, hip_yaw 0.1197, knee 0.35, ankle 0.1915); runner clip_actions=null -> clip_rad is a board-side safety net only; kp/kd = env.yaml sim actuator gains (head 4/0.25, shoulder+elbow 10/1.0, hip+knee 80/4.0, ankle 50/2.0)",
+    "kp": [4.0, 4.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 80.0, 80.0, 80.0, 80.0, 50.0, 50.0, 80.0, 80.0, 80.0, 80.0, 50.0, 50.0],
+    "kd": [0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0]
+  },
+
+  "obs": {
+    "blocks": [
+      {"type": "imu_gyro", "scale": 1.0},
+      {"type": "imu_gravity", "scale": -1.0},
+      {"type": "joint_pos_rel", "scale": 1.0},
+      {"type": "joint_vel", "scale": 1.0},
+      {"type": "prev_actions", "scale": 1.0},
+      {"type": "commands", "scale": 1.0}
+    ],
+    "history_type": "none",
+    "history_len": 0,
+    "comment": "exact env.yaml actor term order (base_ang_vel, projected_gravity, joint_pos_rel biased, joint_vel_rel, last_action, twist) = 3+3+22+22+22+3 = 75, matches ONNX input. All training scales were null (raw). mjlab projected_gravity is (0,0,-1) upright (ONNX normalizer mean slot 5 = -0.996) -> imu_gravity scale -1.0 flips the board's +z-up convention"
+  },
+
+  "commands": {
+    "vx_max": 1.0,
+    "vy_max": 0.75,
+    "vyaw_max": 1.0,
+    "step": 0.1,
+    "comment": "bring-up conservative vs final training curriculum (vx -1.5..1.75, vy/wz +-1.75); raise after field validation"
+  },
+
+  "joint_limits_rad": {
+    "min": [-1.04, -0.31, -2.95, -1.74, -1.9, -2.25, -2.95, -1.57, -1.9, -0.78, -3.0, -0.38, -1.0, 0.0, -0.87, -0.345, -3.0, -1.57, -1.0, 0.0, -0.87, -0.345],
+    "max": [1.04, 0.89, 1.2, 1.57, 1.9, 0.78, 1.2, 1.74, 1.9, 2.25, 2.21, 1.57, 1.0, 2.35, 0.345, 0.345, 2.21, 0.38, 1.0, 2.35, 0.345, 0.345],
+    "comment": "from mjlab k1.xml joint ranges (sim used soft_joint_pos_limit_factor 0.9); normal policy targets (default + scale*|a<=2|) stay well inside, clamp is a hard safety net"
+  },
+
+  "prepare_state": {
+    "joint_pos": [0.0, 0.0, 0.0, -1.4, 0.0, -0.4, 0.0, 1.4, 0.0, 0.4, -0.4, 0.0, 0.0, 0.8, -0.4, 0.0, -0.4, 0.0, 0.0, 0.8, -0.4, 0.0],
+    "kp": [4.0, 4.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 80.0, 80.0, 80.0, 80.0, 50.0, 50.0, 80.0, 80.0, 80.0, 80.0, 50.0, 50.0],
+    "kd": [0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0],
+    "interpolation_s": 1.0,
+    "comment": "prepare pose = the policy HOME keyframe (its own standing pose, knee 0.8 crouch) with training gains — the policy holds this pose at zero action, so prepare->play is seamless"
+  },
+
+  "safety": {
+    "temp_warn_c": 55.0,
+    "temp_stop_c": 70.0,
+    "low_state_timeout_s": 0.2,
+    "upright_roll_max_rad": 0.35,
+    "upright_pitch_max_rad": 0.35,
+    "comment": "upright gates are stricter than the trained fell_over termination (limit_angle 1.1 rad)"
+  }
+}
