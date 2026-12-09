@@ -1,4 +1,39 @@
-STATUS: corner_kick_in. The ball is at a corner flag. Approach from behind the ball, kick toward a teammate near the opponent goal.
-After the kick, return to normal play.
+STATUS: corner_kick_in.
 
-ONE LINE PER BOT: Output one line for every blue bot.
+Read match_state.restart_team from the current input before choosing actions.
+
+If restart_team is "blue":
+- Blue takes the corner kick.
+- Select an available blue bot to take the restart while maintaining defensive coverage.
+- The restart bot approaches the ball from a legal position inside the field whenever possible.
+- Kick only when the ball is within kicking range.
+- When the restart bot is close enough to the ball, select Kick instead
+  of repeatedly issuing the same Move target.
+- For a direct shot toward the opponent goal, use Kick without
+  target_x or target_y. The bridge determines the shooting direction.
+- For a targeted pass, provide BOTH target_x and target_y.
+  target_x must be between -4.5 and 4.5.
+  target_y must be between -3.0 and 3.0.
+- Never provide only one target coordinate.
+- The opponent goal is at X=4.5, not Y=4.5.
+- For an own corner kick, being between the ball and the blue goal
+  does not by itself forbid a Kick.
+- Never direct the ball toward the blue team's own goal.
+- The bridge handles the final approach and kick execution.
+- Other blue bots support the attack or maintain defensive coverage according to the active game mode.
+
+If restart_team is "red":
+- Red takes the corner kick.
+- Blue bots defend and keep clear of the restart.
+- Blue bots must not kick the ball or interfere with the opponent's restart.
+- During an opponent corner kick, keep blue bots clear of the restart ball.
+- In 2vs2, the goal-covering bot should stay near the center of
+  the blue goal (X=-4.0, Y=0.0), rather than follow the corner
+  ball's Y position.
+- This corner-specific instruction takes priority over the
+  general 2vs2 rule to follow the ball's Y position.
+- Maintain defensive coverage according to the active game mode.
+
+After the restart, follow the updated match status and return to normal play.
+
+Output only valid JSON with assignments for every blue bot, according to the active game mode.

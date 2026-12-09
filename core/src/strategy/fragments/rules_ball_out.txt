@@ -1,5 +1,34 @@
-STATUS: ball_out. You are restarting (kick-in). The ball is on the sideline.
-The restart bot (closest blue bot to the ball) moves behind the ball on the out-of-bounds side, then kicks toward the opponent goal (X=4.5).
-After the kick, return to normal play.
+STATUS: ball_out.
 
-ONE LINE PER BOT: Output one line for every blue bot.
+Read match_state.restart_team before choosing actions.
+The ball is on the sideline for a kick-in restart.
+
+If restart_team is "blue":
+- Blue takes the throw-in (kick-in).
+- The blue player closest to the ball takes the restart.
+- Move the restart player toward a legal kicking position.
+- Select Kick only when the ball is within kicking range.
+- For a direct kick toward the opponent goal, use Kick without
+  target_x or target_y.
+- For a targeted pass, provide BOTH target_x and target_y.
+- Never provide only one target coordinate.
+- Keep target_x between -4.5 and 4.5.
+- Keep target_y between -3.0 and 3.0.
+- The other blue player provides support or defensive coverage.
+
+If restart_team is "red":
+- Red takes the throw-in (kick-in).
+- Blue players must defend.
+- Do not select Kick during the opponent's restart.
+- Do not interfere with the opponent's restart.
+- Keep the goal-covering player near the blue goal.
+- Position the other player to cover a passing option.
+
+After the restart:
+- Follow the updated match status.
+- Return to normal tactical behavior when status is playing.
+
+OUTPUT:
+- Output only valid JSON.
+- Include the assignments key.
+- Provide an assignment for every blue player.
