@@ -30,12 +30,9 @@ LOG_DIR = os.path.join(BASE_DIR, "logs")
 LLM_TRACE_PATH = os.path.join(LOG_DIR, f"llm_trace_{RUN_ID}.jsonl")
 os.makedirs(LOG_DIR, exist_ok=True)
 
-# --- Phase 2.5b: Dynamic prompt injection ---
-# Ollama is stateless — it receives the `system` field in every /api/generate call
-# and doesn't cache it. We can change sys_prompt between calls without restarting.
-# This assembles the prompt from fragments based on (match_state.status, mode),
-# caching by tuple to avoid re-reading files every 20ms poll.
-_prompt_cache = {}  # (status, mode) -> assembled prompt string
+# Cache assembled system prompts to avoid reading fragments on every update.
+# Relevant restarts are cached separately for each team and game mode.
+_prompt_cache = {}
 _active_mode = None  # determined once at startup from active_scenario.json
 _active_n_blue = 3  # number of blue bots, derived from mode
 
@@ -1453,15 +1450,16 @@ def _clean_json_samples(content, explain_active):
     output += content[last_idx:]
     return output
 
-def _assemble_prompt(status, mode, n_blue=3):
-    """Assemble system prompt from fragments based on (status, mode).
+def _assemble_prompt(status, mode, n_blue=3, restart_team=None):
+    """Assemble a system prompt based on match status, game mode, and restart team.
     Fragment load order (matches setup_r2k.py / dump_prompt.py):
       1. header.txt (static, contains {{EXPLAIN_INSTRUCTION}} placeholder)
       2. rules_core.txt (static)
       3. rules_<status>.txt (game-phase; falls back to rules_<mode>.txt)
       4. rules_<mode>.txt (mode rules — always loaded; rules_<status> is ADDITIVE)
-      5. samples_<status>.txt (game-phase; falls back to samples_<mode>.txt)
-      6. samples_<mode>.txt (mode samples — always loaded; samples_<status> is ADDITIVE)
+      5. Restart-team samples for corner kicks and throw-ins when available;
+         otherwise samples_<status>.txt
+      6. samples_<mode>.txt (always loaded as additional examples)
 
     Note: game-phase fragments are ADDITIVE to mode fragments, not replacements.
     The mode fragments (rules_3vs3.txt, samples_3vs3.txt) define the base behavior;
@@ -1500,11 +1498,25 @@ def _assemble_prompt(status, mode, n_blue=3):
             parts.append(phase_rules)
     # Mode rules (always loaded)
     parts.append(_read_fragment(f"rules_{mode}.txt"))
-    # Game-phase samples (additive — falls back to nothing if missing)
+    # Select examples for the restart team and the active game mode.
+    # Fall back to the existing game-phase examples when no specific file exists.
     if status != "playing":
-        phase_samples = _read_fragment(f"samples_{status}.txt")
+        phase_samples = ""
+        if (
+            status in ("corner_kick_in", "ball_out")
+            and restart_team in ("blue", "red")
+        ):
+            phase_samples = _read_fragment(
+                f"samples_{status}_{restart_team}_{mode}.txt"
+            )
+        if not phase_samples:
+            phase_samples = _read_fragment(f"samples_{status}.txt")
         if phase_samples:
-            parts.append(_clean_text_samples(phase_samples, is_explain) if TEXT_MODE else _clean_json_samples(phase_samples, is_explain))
+            parts.append(
+                _clean_text_samples(phase_samples, is_explain)
+                if TEXT_MODE
+                else _clean_json_samples(phase_samples, is_explain)
+            )
     # Mode samples (always loaded)
     mode_samples = _read_fragment(f"samples_{mode}.txt")
     if mode_samples:
@@ -1512,16 +1524,22 @@ def _assemble_prompt(status, mode, n_blue=3):
     # Join with double-newlines between fragments, strip trailing whitespace
     return "\n\n".join(p for p in parts if p.strip()).strip()
 
-def _get_sys_prompt(status):
-    """Return the assembled system prompt for the current (status, mode).
-    Caches by (status, mode) tuple — re-reads fragment files only on status change."""
+def _get_sys_prompt(status, restart_team=None):
+    """Return the system prompt cached by status, mode, and restart team."""
     global _active_mode, _active_n_blue
     if _active_mode is None:
         _active_mode = _determine_mode()
         _active_n_blue = _n_blue_from_mode(_active_mode)
-    key = (status, _active_mode)
+    relevant_restart_team = (
+        restart_team
+        if status in ("corner_kick_in", "ball_out")
+        else None
+    )
+    key = (status, _active_mode, relevant_restart_team)
     if key not in _prompt_cache:
-        _prompt_cache[key] = _assemble_prompt(status, _active_mode, _active_n_blue)
+        _prompt_cache[key] = _assemble_prompt(
+            status, _active_mode, _active_n_blue, relevant_restart_team
+        )
     return _prompt_cache[key]
 
 def log_llm_call(world_snapshot, sys_prompt, raw_response, parse_code, latency_ms, tokens_limit, is_explain, timings=None):
@@ -1641,6 +1659,207 @@ def main():
     # lazy-loaded on the first "resume"/"restart"/task; bots stand until then.
     _demo_state.clear()
 
+    # Observe match-phase changes independently of Ollama requests.
+    import threading
+
+    phase_lock = threading.Lock()
+    phase_monitor = {"phase": None, "revision": 0}
+
+    def request_set_piece(world, phase, revision):
+        # Request a situation-specific decision without blocking the monitor.
+        status, restart_team = phase
+
+        try:
+            entities = world.get("entities") or {}
+            snapshot = {
+                name: {
+                    "x": round(position["x"], 1),
+                    "y": round(position["y"], 1)
+                }
+                for name, position in entities.items()
+            }
+            snapshot["match_state"] = {
+                "status": status,
+                "restart_team": restart_team
+            }
+
+            system_prompt = _get_sys_prompt(status, restart_team)
+            tokens_limit = 150
+
+            payload = {
+                "model": MODEL_NAME,
+                "prompt": (
+                    json.dumps(snapshot)
+                    + "\\n\\nCRITICAL: Output ONLY valid JSON. "
+                    + "Output ONLY the 'assignments' key."
+                ),
+                "system": system_prompt,
+                "format": "json",
+                "stream": False,
+                "keep_alive": "1h",
+                "options": {
+                    "temperature": 0.0,
+                    "num_predict": tokens_limit,
+                    "num_ctx": 4096,
+                    "stop": ["<|im_end|>", "<|endoftext|>"]
+                }
+            }
+
+            print(
+                f"[Set-piece] Request started: "
+                f"{status}/{restart_team}",
+                flush=True
+            )
+
+            started = time.monotonic()
+            response = requests.post(
+                OLLAMA_URL, json=payload, timeout=150.0
+            )
+            latency_ms = int(
+                (time.monotonic() - started) * 1000
+            )
+
+            if response.status_code != 200:
+                print(
+                    f"[Set-piece] HTTP {response.status_code}",
+                    flush=True
+                )
+                return
+
+            result = response.json()
+            raw_response = result.get("response", "")
+            parsed, parse_code = fast_parse(raw_response)
+
+            timings = {
+                "prompt_eval_count": result.get("prompt_eval_count"),
+                "eval_count": result.get("eval_count"),
+                "prompt_eval_duration": result.get(
+                    "prompt_eval_duration", 0
+                ),
+                "eval_duration": result.get("eval_duration", 0),
+                "load_duration": result.get("load_duration", 0),
+                "total_duration": result.get("total_duration", 0)
+            }
+
+            # Keep late responses in the trace for latency evaluation.
+            log_llm_call(
+                snapshot, system_prompt, raw_response,
+                0 if parsed else parse_code,
+                latency_ms, tokens_limit, False, timings
+            )
+
+            if not parsed:
+                print(
+                    "[Set-piece] Invalid JSON response.",
+                    flush=True
+                )
+                return
+
+            with phase_lock:
+                # Reject a response after the restart has ended.
+                if (
+                    phase_monitor["revision"] != revision
+                    or phase_monitor["phase"] != phase
+                ):
+                    print(
+                        "[Set-piece] Response arrived after phase change.",
+                        flush=True
+                    )
+                    return
+
+                with open(WORLD_STATE_PATH, "r") as state_file:
+                    latest_world = json.load(state_file)
+
+                latest_match = latest_world.get("match_state") or {}
+
+                if (
+                    latest_match.get("status") != status
+                    or latest_match.get("restart_team") != restart_team
+                ):
+                    print(
+                        "[Set-piece] Response is no longer current.",
+                        flush=True
+                    )
+                    return
+
+                if "assignments" not in parsed:
+                    parsed = {"assignments": parsed}
+
+                parsed["assignments"] = _canon_assignments(
+                    parsed["assignments"]
+                )
+                parsed["latency_ms"] = latency_ms
+                parsed["model_name"] = MODEL_NAME
+
+                temporary_path = (
+                    STRATEGY_PATH + f".setpiece.{revision}.tmp"
+                )
+                with open(temporary_path, "w") as strategy_file:
+                    json.dump(parsed, strategy_file)
+
+                os.replace(temporary_path, STRATEGY_PATH)
+
+            print(
+                f"[Set-piece] Strategy applied: "
+                f"{status}/{restart_team}, {latency_ms} ms",
+                flush=True
+            )
+
+        except Exception as error:
+            print(
+                f"[Set-piece] Request failed: {error}",
+                flush=True
+            )
+
+    def watch_match_phases():
+        while True:
+            try:
+                with open(WORLD_STATE_PATH, "r") as state_file:
+                    world = json.load(state_file)
+
+                match = world.get("match_state") or {}
+                current_status = match.get("status", "playing")
+                current_team = (
+                    match.get("restart_team")
+                    if current_status in ("corner_kick_in", "ball_out")
+                    else None
+                )
+                current_phase = (current_status, current_team)
+
+                trigger_revision = None
+
+                with phase_lock:
+                    previous_phase = phase_monitor["phase"]
+
+                    if previous_phase is None or current_phase != previous_phase:
+                        if previous_phase is not None:
+                            phase_monitor["revision"] += 1
+
+                        phase_monitor["phase"] = current_phase
+
+                        if current_status in ("corner_kick_in", "ball_out"):
+                            trigger_revision = phase_monitor["revision"]
+
+                if trigger_revision is not None and not TEXT_MODE:
+                    threading.Thread(
+                        target=request_set_piece,
+                        args=(world, current_phase, trigger_revision),
+                        daemon=True,
+                        name="r2k_set_piece_request"
+                    ).start()
+
+            except (OSError, ValueError, TypeError):
+                pass
+
+            time.sleep(0.03)
+
+    if not CALIB and _active_mode != "demo":
+        threading.Thread(
+            target=watch_match_phases,
+            daemon=True,
+            name="r2k_match_phase_monitor"
+        ).start()
+
     last_mtime = 0
     last_ents_hash = 0
     prev_ents = {}  # position history for velocity computation
@@ -1679,6 +1898,16 @@ def main():
             match_state = world_data.get("match_state", {})
             status = match_state.get("status", "playing")
 
+            # Set pieces are handled by the dedicated request worker.
+            if (
+                status in ("corner_kick_in", "ball_out")
+                and not TEXT_MODE
+                and not CALIB
+                and _active_mode != "demo"
+            ):
+                last_mtime = mtime
+                continue
+
             # Demo mode: check for new task input (interactive re-compilation)
             if _active_mode == "demo" or CALIB:
                 _check_task_input(ents, match_state)
@@ -1689,17 +1918,28 @@ def main():
                     last_mtime = mtime
                     continue
 
-            # Skip LLM call if entity positions AND status haven't changed
-            # (aggregator writes at 10Hz unconditionally — 64% of writes have
-            # identical positions). temperature: 0.0 makes the LLM deterministic,
-            # so identical input → identical output → wasted GPU time + repetitive
-            # visualizer output. Including status in the hash prevents missing
-            # status transitions (e.g. ball_out while bots hold still).
-            # Phase I: hash the TRANSFORMED text (or JSON) — the exact payload.
+            # Skip repeated LLM calls when the relevant game state is unchanged.
+            # In JSON mode, the restart team is also relevant for corner kicks
+            # and throw-ins, even when entity positions remain unchanged.
+            # Compare the transformed text or the relevant JSON state.
             if TEXT_MODE:
                 hash_src = _build_text_world(ents, match_state)
             else:
-                hash_src = json.dumps({"ents": ents, "status": status}, sort_keys=True)
+                restart_team = (
+                    match_state.get("restart_team")
+                    if status in ("corner_kick_in", "ball_out")
+                    else None
+                )
+
+                hash_src = json.dumps(
+                    {
+                        "ents": ents,
+                        "status": status,
+                        "restart_team": restart_team,
+                    },
+                    sort_keys=True,
+                )
+
             ents_hash = hash(hash_src)
             if ents_hash == last_ents_hash and _active_mode != "demo":
                 last_mtime = mtime; continue
@@ -1743,9 +1983,12 @@ def main():
                 v["x"] = v["x"] + (vx / speed) * dist
                 v["y"] = v["y"] + (vy / speed) * dist
 
-            # Phase 2.5b: Dynamic prompt injection — assemble prompt from fragments
-            # based on match_state.status. Cached by (status, mode) tuple.
-            sys_prompt = _get_sys_prompt(status)
+            # Retrieve the system prompt for the current match status and mode.
+            # Use separate cache entries for own and opposing restarts.
+            sys_prompt = _get_sys_prompt(
+                status,
+                match_state.get("restart_team")
+            )
 
             is_explain = os.getenv("R2K_EXPLAIN", "0") == "1"
 
@@ -1759,13 +2002,17 @@ def main():
             else:
                 min_ents = {k: {"x": round(v["x"], 1), "y": round(v["y"], 1)} for k, v in ents.items()}
                 
-                # B3 experiment: optionally include match_state in the LLM payload
-                if os.getenv("R2K_INCLUDE_MATCH_STATE", "0") == "1":
-                    if match_state:
-                        min_ents["match_state"] = {
-                            "status": match_state.get("status", "playing"),
-                            "restart_team": match_state.get("restart_team", ""),
-                        }
+                # Include the restart team for corner kicks and throw-ins.
+                # Preserve the optional match-state payload for other phases.
+                include_match_state = (
+                    status in ("corner_kick_in", "ball_out")
+                    or os.getenv("R2K_INCLUDE_MATCH_STATE", "0") == "1"
+                )
+                if include_match_state and match_state:
+                    min_ents["match_state"] = {
+                        "status": status,
+                        "restart_team": match_state.get("restart_team", ""),
+                    }
                 
                 tokens_limit = 600 if is_explain else 150
                 req_keys = "Include 'analysis', 'oracle', and 'assignments' keys." if is_explain else "Output ONLY the 'assignments' key."
@@ -1779,6 +2026,8 @@ def main():
                     "model": MODEL_NAME,
                     "prompt": json.dumps(min_ents) + f"\n\nCRITICAL: Output ONLY valid JSON. {req_keys} End immediately after closing bracket.",
                     "system": sys_prompt,
+                    # Request structured JSON output for robot assignments.
+                    "format": "json",
                     "stream": False,
                     "keep_alive": "1h", 
                     "options": {
@@ -1806,6 +2055,10 @@ def main():
             
             payload["stream"] = False
             
+            # Remember the phase revision when the request starts.
+            with phase_lock:
+                request_phase_revision = phase_monitor["revision"]
+
             start_t = time.time()
             # FIX 2: Absolut sicherer Timeout für alte CPUs
             resp = requests.post(OLLAMA_URL, json=payload, timeout=150.0)
@@ -1833,6 +2086,63 @@ def main():
                     data, err = fast_parse(raw_response)
                 
                 if data:
+                    # Reject responses if any phase change occurred during inference.
+                    with phase_lock:
+                        phase_changed_during_request = (
+                            phase_monitor["revision"] != request_phase_revision
+                        )
+
+                    if phase_changed_during_request:
+                        print(
+                            "Skipping outdated LLM response: "
+                            "match phase changed during inference.",
+                            flush=True
+                        )
+                        log_llm_call(
+                            world_text if TEXT_MODE else min_ents,
+                            sys_prompt,
+                            raw_response,
+                            0,
+                            lat,
+                            tokens_limit,
+                            is_explain,
+                            timings
+                        )
+                        last_mtime = mtime
+                        continue
+
+                    # Reject an LLM response if the game phase has changed.
+                    try:
+                        with open(WORLD_STATE_PATH, "r") as state_file:
+                            latest_world = json.load(state_file)
+                        latest_match = latest_world.get("match_state") or {}
+                    except (OSError, json.JSONDecodeError):
+                        print(
+                            "Skipping response: current match state unavailable.",
+                            flush=True
+                        )
+                        continue
+
+                    latest_status = latest_match.get("status", "playing")
+                    latest_restart_team = latest_match.get("restart_team")
+                    requested_restart_team = match_state.get("restart_team")
+
+                    status_changed = latest_status != status
+                    restart_team_changed = (
+                        status in ("corner_kick_in", "ball_out")
+                        and latest_restart_team != requested_restart_team
+                    )
+
+                    if status_changed or restart_team_changed:
+                        print(
+                            "Skipping outdated LLM response: "
+                            f"requested={status}/{requested_restart_team}, "
+                            f"current={latest_status}/{latest_restart_team}",
+                            flush=True
+                        )
+                        last_mtime = mtime
+                        continue
+
                     if "assignments" not in data:
                         data = {"assignments": data}
                     # ONE convention at the bus boundary: the executor's
@@ -1851,8 +2161,18 @@ def main():
                         # (removed from min_ents), so carry forward any
                         # existing Goto target from the previous write.
                         _persist_non_llm_assignments(data)
-                    with open(STRATEGY_PATH + ".tmp", 'w') as f: json.dump(data, f)
-                    os.replace(STRATEGY_PATH + ".tmp", STRATEGY_PATH)
+                    with phase_lock:
+                        if phase_monitor["revision"] != request_phase_revision:
+                            print(
+                                "Skipping outdated response before strategy write.",
+                                flush=True
+                            )
+                            last_mtime = mtime
+                            continue
+
+                        with open(STRATEGY_PATH + ".tmp", 'w') as f:
+                            json.dump(data, f)
+                        os.replace(STRATEGY_PATH + ".tmp", STRATEGY_PATH)
                     log_llm_call(world_text if TEXT_MODE else min_ents, sys_prompt, raw_response, 0, lat, tokens_limit, is_explain, timings)
                 else:
                     err_preview = raw_response[:150] if raw_response else "EMPTY RESPONSE"
