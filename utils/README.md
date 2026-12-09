@@ -9,6 +9,7 @@ ROS 2 utility packages for the R2K-HSL robot stack — perception and topic rela
 | `vision/` | YOLOv8-based perception node (TensorRT/ONNX). Detects ball, goalposts, robots, and field markers; estimates 3D poses from camera + head pose. Publishes on `/booster_soccer/*` topics. See [`vision/README.md`](vision/README.md) for full documentation. |
 | `ros2_relay/` | Python relay scripts that namespace-isolate per-robot topics on the K1. Deploys via SSH + systemd. See [`ros2_relay/README.md`](ros2_relay/README.md) for deployment instructions. |
 | `scripts/` | Helper scripts for building, recording, and replaying camera data. Includes `build_vision.sh`, `record_vision.py` (ros2 bag recording), and `n12_converter.py` (NV12 to RGB for rqt_image_view). See [`scripts/README.md`](scripts/README.md) for replay instructions. |
+| `motion_board/` | RL locomotion policy playback on the Booster K1 via the vendor low-level interface (`/low_state`, `/joint_ctrl`, RPC `ChangeMode`). Own rclpy loop onboard + web GUI from the laptop. Standalone from the soccer stack (Custom mode is mutually exclusive with Walking/Soccer mode). See [`motion_board/README.md`](motion_board/README.md) and [`motion_board/docs/k1_lowlevel_facts.md`](motion_board/docs/k1_lowlevel_facts.md). |
 
 ## Msg Package Dependencies
 

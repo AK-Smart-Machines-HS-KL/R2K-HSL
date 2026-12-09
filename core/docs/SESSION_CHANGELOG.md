@@ -3,6 +3,347 @@
 > For full history (2026-07-13 to 2026-08-02), see `SESSION_CHANGELOG_archive.md`.
 > Compressed on 2026-08-05. Key findings are in the power files and `LESSONS_LEARNED.md`.
 
+## 2026-12-03 — K1 head joint limits rechecked against the vendor URDF
+
+**Goal:** Recheck the K1 head yaw/pitch limits from the vendor URDF and align the
+code constants that had drifted from them.
+
+**Done:**
+- **URDF ground truth (all four K1 descriptions agree):** `aahead_yaw_joint`
+  **±1.012 rad (58.0°)** and `aahead_pitch_joint` **−0.314..+0.794 rad
+  (−18.0°..+45.5°)** — `K1_22dof.urdf:132-137,191-196`, `K1_22dof.xml:56,61`,
+  `K1_22dof_parallel.xml:51,56`, `K1_locomotion.urdf:132-137,191-196`.
+- `head_cmds.py`: `K1_HEAD_YAW_LIMIT_RAD` 1.03 → **1.012**,
+  `K1_HEAD_PITCH_MIN/MAX_RAD` −0.33/+0.86 → **−0.314/+0.794**; docstring fixed
+  (the old "vendor spec 59°" label was not in the vendor header — the limits come
+  from the URDF).
+- `probe_k1_head.py`: same clamps; the range sweep no longer overshoots the new
+  limits (the old `+0.01` tolerance would have commanded pitch 0.8 > 0.794) and
+  now sends the exact limit as a final step.
+- `k1_kick_head_vendor_audit.md` §2.2 + decision-gate row: "no angle limits
+  documented" replaced with the URDF limits and file references.
+- `4_EDGE_HARDWARE_SIM2REAL.md`: third-party-spec note ±59° → ±58°.
+- `test_head_control.py`: skips gracefully when `headControl.py` is absent
+  (the source lives on the robot; this checkout only has the `.pyc`), so the
+  fast tier collects again.
+- Fast tier: **316 passed, 346 skipped, 5 failed** — the 5 failures are
+  `test_kick_fastpath.py` expecting `r2k_evaluator._demo_kick_cmd`, unrelated to
+  this change (the test targets a newer evaluator revision).
+
+**Files touched:**
+- `core/src/ai_tactics/head_cmds.py`
+- `utils/scripts/probe_k1_head.py` (untracked)
+- `core/docs/plans/v68_pre_ifa/k1_kick_head_vendor_audit.md`
+- `core/src/ros2k_knowledge/4_EDGE_HARDWARE_SIM2REAL.md`
+- `core/src/tests/test_head_control.py` (untracked)
+- `core/docs/SESSION_CHANGELOG.md` — this entry
+
+**Files deleted:**
+- (none)
+
+**Not yet done:**
+- Robot-side `headControl.py` still clamps pitch at −0.33/+0.86 and yaw at 1.0;
+  its source is not in this checkout (only `utils/skills/__pycache__/
+  headControl.cpython-310.pyc`). Tighten the pitch clamp to the URDF range there.
+- `calibration_angles.py`/`calibration_run_b.py` were present earlier this session
+  but are absent from this checkout now. If they are still used on the robot
+  laptop, align their pitch limits too and keep the yaw pre-check at headControl's
+  1.0 until the robot-side clamp is raised (otherwise a 1.0–1.012 rad target is
+  silently clamped and the measurement is wrong).
+
+**Next:**
+- Robot-side `headControl.py` clamp update, then the head probe to confirm the
+  firmware accepts the URDF limits.
+
+**Blockers:**
+- `headControl.py` source absent here; robot-side change needs the robot workspace.
+
+---
+
+## 2026-12-03 — Bring-up day: 4 runtime crashes fixed live, Custom mode reached, auto-play + ramped teleop + Booster remote support
+
+**Goal:** Answer "the robot doesn't enter custom mode" — get the Walk policy
+from ARM to balanced standing and gamepad-style control.
+
+**Done:**
+- **Root causes found live (each cost one crash-restart cycle):**
+  1. Wrong config attribute name in ARM (`prepare_state_joint_pos` →
+     `prepare_joint_pos`) — latent since the first build (smoke test's ARM was
+     refused at the stand gate before reaching it). Added
+     `tests/test_board_lint.py` (regex-checks every `cfg.X` in board_node
+     against PolicyConfig + Walk instantiation) so node↔schema drift can't
+     hide behind "no unit tests possible without rclpy".
+  2. **Single-threaded executor deadlock**: synchronous RPC inside the timer
+     callback can never receive its response (the resp callback can't run
+     while the tick blocks) — ALL tick-time RPCs were silently timing out;
+     the earlier "ChangeMode refused" diagnosis (mode graph) was wrong.
+     Fix: `MultiThreadedExecutor` + `ReentrantCallbackGroup` for
+     subs + tick re-entrancy guard (`_tick_lock` non-blocking acquire).
+  3. Missing `_start_interp` method (a `str.replace` patch silently no-op'd
+     on a drifted pattern) — crashed AT the finish line: the crash trace
+     proved the chain Damping→Prepare→Custom WORKED (current_mode==3
+     observed) before dying.
+  4. Trace logger + numpy float32 → `TypeError` in json.dumps (4th crash of
+     that class). Fix: `default=float` in trace logger AND web server
+     (`_json` + SSE) + explicit casts in `_trace_record`; unit test added.
+- **ARM phase machine** (`_arm_phase`: to_prepare → prepare_wait → to_custom
+  → custom_wait → interp): waits for `/joint_ctrl` subscriber, primes a hold
+  at the CURRENT pose (firmware retains it across the Custom transition —
+  vendor recipe), Damping→kPrepare first (motors engage via vendor posture
+  controller), verifies `GetStatus.current_mode==3` (NOT body_control),
+  interpolates to the HOME pose INSIDE Custom. All fault paths distinguish
+  `force_damping` (refusals don't touch the mode; engage-timeouts damp).
+- **Live-verified chain (telemetry + trace):** ARM → PREPARING/interp with
+  knees at 0.79 → **ARMED holding at 0.85 rad** — robot stiff, standing,
+  Custom mode active, zero warnings.
+- **Design fixes from user feedback (robot fell in static hold):**
+  1. Static PD hold can't balance a biped — ARM now AUTO-PLAYS (zero-command
+     policy) after the interpolation; "idle" = policy balancing in place.
+     STOP button became ZERO CMD.
+  2. Teleop is gamepad-style now: hold-to-walk, release-to-stop, commands
+     ramp (accel 1.2/s hold, decel 2.5/s release → standstill in ~0.4 s);
+     GUI uses pointerdown/up + keydown/keyup + blur-release safety.
+- **Booster remote support (vendor-aligned, booster_deploy JoystickConfig):**
+  subscribes `/remote_controller_state` (RemoteControllerState: lx/ly/rx/ry
+  + a/b/x/y/...); **X=ARM, A=PLAY, B=zero-cmd** (button edges), left stick
+  vx/vy, right stick vyaw, deadzone 0.1, remote ramps 2.0/2.5, stick values
+  persist 3 s (topic is event-driven). GUI shows remote status/target/buttons.
+  46/46 unit tests incl. stick-sign/deadzone/ramp tests.
+- **Ops:** SSH alias renamed `k1` → `Kev1n`; robot-side canonical board
+  location is now `~/Workspace/motion_board` (user's choice, deploy script
+  updated). The old `~/motion_board` and `~/Workspace/R2K-HSL/.../motion_board`
+  copies are STALE — candidate for cleanup.
+- **Exit-semantics fix (user report: Custom→kPrepare sometimes dropped the
+  robot into damping shortly after, danger of falling):** root cause = the
+  board's 1 Hz "firmware left Custom mode" watchdog treated the operator's
+  mode switch as a fault and force-sent `ChangeMode(0)` into a stiff robot
+  within ~1 s. Now: that path plus both arm-phase engage-timeouts disarm
+  QUIETLY (`force_damping=False` — stop publishing /joint_ctrl, board to
+  IDLE, mode untouched — the vendor controller keeps holding the robot).
+  `ChangeMode(0)` is reserved for in-control emergencies (stale low_state /
+  fall / over-temp during PLAYING) and the explicit DAMP button. Process
+  shutdown while publishing now exits to kWalking first (booster_deploy
+  exit_mode default), damping only as fallback. Lesson in
+  `k1_lowlevel_facts.md` §9: **never damp a stiff robot**.
+
+- **Joystick remap to vendor-collision-free combos (user request, vendor
+  product-manual joystick-control page):** the old board mapping (X=ARM,
+  A=PLAY, B=zero-cmd) stole three of the four vendor skill buttons
+  (X=Ultraman, A=Shake Hand, B=Wave under WALK mode). Vendor mapping audit:
+  ALL face buttons + all L2/R2/L/R combos + dpad are firmware-owned;
+  vendor-UNUSED: stick clicks (ls/rs), bare start/back, R2+Start. New board
+  mapping (user chose R2+Start): **R2+Start = ARM**, **RS click = zero cmd**,
+  sticks unchanged (already identical to vendor locomotion layout).
+  Combo detection is order-independent, fires once per completed combo
+  (pure function `remote_button_routes` + 8 unit tests, 54/54 total).
+  Vendor's L2+Back (DAMP) remains the physical e-stop; L2+Start (PREP)
+  disarms the board without damping. Fact sheet §9 updated.
+
+**Not yet done:**
+- Remote not yet live-tested: NO controller hardware visible on the robot
+  (no USB HID gamepad, no BT pairing — `/remote_controller_state` silent).
+  User must power-on/pair the Booster remote/GameSir to the ROBOT.
+- Full walk with remote sticks on the stand → free; changelog for v6.8 KB
+  router rows still pending.
+
+**Next:**
+- Pair the controller (robot BT auto-pair or vendor procedure), verify
+  `/remote_controller_state` flows, then X-button ARM → left-stick walk.
+
+**Blockers:**
+- Physical: controller must be connected to the robot (not the laptop).
+
+---
+
+## 2026-12-02 (3) — Walk policy package: config transcription + live LOAD + dry-runs
+
+**Goal:** Turn the user's mjlab AMP velocity checkpoint into a loadable motion-board
+policy package (policy.json), validated as far as possible without moving the robot.
+
+**Done:**
+- **Source recovery:** user's first copy had 0-byte params/policy.pt/model_*.pt — after
+  re-import, `params/env.yaml` + `agent.yaml` are real; `model_29999.pt` reloaded (4.7 MB).
+  Framework identified: **mjlab + booster_mjlab** (github.com/IntelligentRoboticsLab/
+  booster_mjlab), AMP-PPO, LAFAN resets, 30k iters on zwo028-RLMaker.
+- **ONNX forensics (stdlib protobuf walk, no onnx dep needed):** input `obs` [1,75],
+  output `actions` [1,22], MLP 75→512→256→128→22, obs-normalizer baked inside. The
+  baked normalizer mean/std vectors fingerprint the obs layout (all scales raw;
+  gravity z≈−1 upright) and confirmed the env.yaml actor term order
+  (ang_vel, gravity, joint_pos_rel, joint_vel_rel, last_action, commands-last).
+- **Joint order ground truth:** mjlab `k1.xml` joint order == `JointIndexK1` → identity
+  `policy_joint_to_k1_index`; cross-verified via L/R mirror statistics of the
+  normalizer (every left/right pair mirrors — my earlier "mirror rejection" was an
+  artifact of wrong block offsets with the first-guess order).
+- **Schema extension:** `action.scale` now scalar-or-22-vector (`policy_config.py`
+  `_parse_action_scale`, `policy_engine.py` per-joint application in `joint_targets`);
+  +3 unit tests, 32/32 pass. Deploy script now excludes tfevents + `model_*.pt`.
+- **Walk/policy.json written** (all values sourced per policies/Walk/README.md table);
+  placeholder policy.pt deleted; config validates locally (obs 75, 22 joints, 50 Hz).
+- **Live validation on the robot (all green, zero motion):** LOAD via REST
+  (`obs_dim=75, joints=22, rate=50.0`); live-telemetry dry-run (obs finite, blocks at
+  expected offsets, targets within limits; lying-robot knee saturation = OOD, expected);
+  synthetic HOME-pose obs (gravity sign proven; standing equilibrium mean |a|=0.33,
+  max target deviation 0.29 rad; vx=+0.5 and pitch=+0.15 perturbations bounded).
+
+**Files touched:**
+- `utils/motion_board/policies/Walk/` — policy.json (NEW content), README.md (provenance
+  + validation status + bring-up checklist); deleted 0-byte placeholder policy.pt
+- `utils/motion_board/backend/policy_config.py`, `policy_engine.py` — per-joint action scale
+- `utils/motion_board/tests/test_policy_engine.py` — 3 new tests
+- `utils/motion_board/scripts/deploy_to_k1.sh` — training-artifact excludes
+- `core/docs/SESSION_CHANGELOG.md` — this entry
+
+**Not yet done:**
+- First real ARM/PLAY on stand (bring-up ladder in policies/Walk/README.md §3) —
+  needs robot UPRIGHT on stand + user present + `--stand-secured` launch.
+- Router rows in META_KNOWLEDGE_ROUTER.md (docs phase); commit of the branch.
+
+**Next:**
+- Bring-up day: robot on stand → `launch_board.sh start --stand-secured` →
+  LOAD Walk → ARM (hold check: knees ≈ 0.8 rad) → PLAY zero-cmd → teleop ladder.
+
+**Blockers:**
+- None technical.
+
+---
+
+## 2026-12-02 (2) — Motion board built + live smoke test on the K1
+
+**Goal:** Implement the motion board (Phase 1+2) and smoke-test it live on the robot.
+
+**Done:**
+- **Phase 1 (reference extraction):** vendor `K1_CFG` values from booster_deploy
+  `booster_deploy/robots/k1.py` transcribed into `policies/_template/policy.json`
+  (joint names, policy kp/kd, default pose, effort limits, prepare_state incl. knee
+  0.105 crouch; vendor names the K1 crank joints "ankle_pitch/roll").
+- **Phase 2 (board built):** `utils/motion_board/` — own rclpy loop
+  (`backend/board_node.py`), policy engine with TorchScript/ONNX backends
+  (`backend/policy_engine.py` — lazy ML imports), JSON policy schema with validation
+  (`backend/policy_config.py` — JSON not TOML: py3.10 has no tomllib, zero-dep choice),
+  safety state machine + watchdogs (`backend/safety.py`), stdlib web server with SSE
+  (`backend/web_server.py` — no aiohttp dep), JSONL trace logger, single-file vanilla
+  web GUI (`gui/index.html`), 29 fast unit tests (`tests/`, all pass locally).
+  Safety model: IDLE→PREPARING→ARMED→PLAYING; Custom-mode engagement verified via
+  GetStatus.current_body_control==6 (the kPrepare-from-prone probe lesson); ARM gated
+  on upright + fall==IS_READY + --stand-secured; any watchdog → RPC damping.
+- **Live smoke test ON the robot (all green):** board boots; GUI + SSE reachable from
+  the laptop at http://192.168.50.23:8077; low_state telemetry ~300–470 Hz with all
+  22 joints; LOAD of a jit.trace zeros test policy (`policies/test_hold/`, obs 33 →
+  12 actions) via REST; ARM refused (no --stand-secured) with persistent warning;
+  DAMP works pre-load (direct RPC) and via queue. Board left running for browsing.
+- **Six lessons, each cost a debug cycle** (full detail in
+  `utils/motion_board/docs/k1_lowlevel_facts.md` §8): rclpy `Node.handle` is a
+  property (subclass method `handle` crashes node init — renamed to `web_command`);
+  RPC resp callback must not take the caller's mutex (self-deadlock = every RPC
+  "no response"); `/LocoApiTopicResp` carries constant foreign GetRobotInfo traffic
+  (uuid correlation is load-bearing; vendor DOES echo requester uuid); ROS msg
+  numerics are numpy float32 (cast before json); `torch.jit.script` fails on
+  inline code (use `jit.trace`); `pkill -f` self-matches the ssh shell cmdline
+  (use the launch script PID file; 1s settle before port 8077 rebind).
+
+**Files touched:**
+- `utils/motion_board/` — backend/ (board_node, policy_config, policy_engine, safety,
+  trace_logger, web_server), gui/index.html, policies/_template/ (policy.json, README,
+  placeholder policy.pt), scripts/ (probe_rpc.py, deploy_to_k1.sh, launch_board.sh),
+  tests/ (conftest + 3 test files), docs/k1_lowlevel_facts.md, README.md
+- `utils/README.md` — motion_board row
+- `core/docs/SESSION_CHANGELOG.md` — this entry + the GATE 0 entry above
+- On the robot (not in repo): `~/motion_board/` deploy + `policies/test_hold/` smoke artifact
+
+**Files deleted:**
+- (none)
+
+**Not yet done:**
+- First real-policy ARM/PLAY on stand (needs user checkpoint + upright robot)
+- Router rows in META_KNOWLEDGE_ROUTER.md (docs phase)
+- Commit of this branch (user decision — vision files still uncommitted in tree)
+
+**Next:**
+- User drops a real RL checkpoint into a policy package; bring-up ladder on the stand
+  (dry-run → prepare hold → full gains → tethered → free) per the motion board README.
+
+**Blockers:**
+- None technical — bring-up needs the user present with the robot upright on the stand.
+
+---
+
+## 2026-12-02 — K1 motion board: SSH access + GATE 0 read-only probe complete
+
+**Goal:** Give the agent non-interactive SSH access to the Booster K1 and run the
+read-only portion of the motion-board GATE 0 probe (RL policy playback via the
+Booster low-level interface) — planned this session, executed live.
+
+**Done:**
+- **SSH access established:** robot now lives at `192.168.50.23` on the maker4
+  network (KB's `10.42.0.102` is OUTDATED). `ssh-copy-id` with the existing
+  `~/.ssh/id_rsa` + `~/.ssh/config` alias `k1` (BatchMode-clean, `StrictHostKeyChecking
+  accept-new`). User ran the credential steps; agent verified `ssh -o BatchMode=yes`.
+- **GATE 0 read-only probes executed live on the robot** (results:
+  `utils/motion_board/docs/k1_lowlevel_facts.md`):
+  - `/low_state` (`booster_interface/msg/LowState`) FLOWS at ~286–354 Hz, 22 parallel
+    + 22 serial `MotorState` entries, live IMU, temps 32–41 °C. NO timestamp field →
+    staleness watchdog must be rate-based; publisher is TRANSIENT_LOCAL (ignore the
+    first stale sample on join).
+  - `/joint_ctrl` (`booster_interface/msg/LowCmd`): 0 publishers, exactly 1 firmware
+    subscriber, BEST_EFFORT/VOLATILE → board publisher must match; Custom-mode gated.
+  - RPC: `/LocoApiTopicReq` type is **`booster_msgs/msg/RpcReqMsg`** — our relay
+    type IS robot-native. ChangeMode = api_id 2000, body `{"mode": int}`.
+  - `JointIndexK1` (22-joint order, incl. crank joints 14/15/20/21) extracted from the
+    robot's own `b1_api_const.hpp`.
+  - Environment: Ubuntu 22.04.5 aarch64 (5.15.148-rt-tegra, RT kernel), Humble,
+    Python 3.10, **torch 2.7.0 + onnxruntime-gpu 1.22.0 already installed**, internet
+    OK, 391 GB free → zero dependency deployment needed.
+  - Firmware **v1.8.1.2** (KB recorded v1.7.2.0 — robot is newer; all vendor low-level
+    gates GREEN, incl. ≥ v1.8.0.9).
+  - Robot state during probe: lying down, `fall_down_state: 0` (IS_READY), motors mode 0.
+- **Plan approved (plan mode):** motion board = own rclpy loop onboard, web GUI
+  (v6.7 pattern), existing external JIT/ONNX checkpoints, standalone from the soccer
+  stack. Phases 0–5 in the plan conversation.
+
+- **GATE 0 motion probe executed on stand** (`utils/motion_board/scripts/probe_rpc.py`,
+  second run exit-clean; results in `k1_lowlevel_facts.md` §6):
+  - RPC round-trip validated: `header={"status": 0}` on all calls (status lives in the resp
+    header JSON; `RpcRespMsg` = uuid/header/body, correlate by uuid).
+  - Robot identity: Booster K1 **Education**, fw `1.8.1.2-release-02884-2026-10-15-global`.
+  - **`ChangeMode` kPrepare from prone: accepted (mode→1) but motors NEVER engaged** —
+    prepare controller refuses to act while `fall_down_state=HAS_FALLEN`; `GetStatus.
+    current_body_control` is the real engagement indicator, `GetMode` alone lies.
+  - `ChangeMode` kDamping: reliable exit path every time. rclpy spin-thread teardown
+    race fixed (shutdown → join → destroy_node).
+  - RPC env needs BOTH `/opt/booster/BoosterRos2/install/local_setup.bash` (booster_msgs)
+    AND `/opt/booster/BoosterRos2Interface/install/setup.bash` (booster_interface).
+- **Branch:** `feature/MotionBoardK1` cut from `main` (6b2a228); vision uncommitted files
+  rode along in the working tree untracked (stash round-trip, no vision commits touched).
+
+**Files touched:**
+- `utils/motion_board/docs/k1_lowlevel_facts.md` (NEW — probe fact sheet)
+- `utils/motion_board/scripts/probe_rpc.py` (NEW — GATE 0 RPC probe, ran on robot)
+- `core/docs/SESSION_CHANGELOG.md` (this entry)
+- `~/.ssh/config` (host-side, outside repo — alias `k1`)
+
+**Files deleted:**
+- (none)
+
+**Not yet done:**
+- kCustom (mode 3) + `/joint_ctrl` publisher leg — bring-up day (needs upright robot
+  + user's real checkpoint).
+- `GetUp` (2008) from prone — gated on user decision (straps vs get-up motion).
+- `/remote_controller_state` payload + e-stop semantics (no remote connected at probe).
+- Placeholder `joint_limits_rad` — verify against booster_assets K1_22dof.urdf.
+- Router rows in META_KNOWLEDGE_ROUTER.md for the motion board (docs phase).
+
+**Next:**
+- User places their RL checkpoint into a policy package (copy `policies/_template/`,
+  transcribe obs/action schema from their training framework); robot upright on stand →
+  first ARM/PLAY with the board (--stand-secured launch).
+
+---
+
+
+
+
+---
+
 ## 2026-09-12/14 — Match-slot fix → regression gate → branch/commit/push → overview v2
 
 **Goal:** Diagnose the immobile blue bots → ship + verify the fix → the full
