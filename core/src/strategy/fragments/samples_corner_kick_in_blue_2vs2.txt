@@ -19,7 +19,7 @@ ASSISTANT: {
       "role": "goalie",
       "action": "Move",
       "x": -4.0,
-      "y": 2.8
+      "y": 0.0
     }
   }
 }
@@ -44,6 +44,29 @@ ASSISTANT: {
       "action": "Move",
       "x": -4.0,
       "y": 2.8
+    }
+  }
+}
+--- EXAMPLE 3: OWN CORNER KICK - BLUE 2 TAKES KICK ---
+INPUT: {
+  "match_state": {"status": "corner_kick_in", "restart_team": "blue"},
+  "soccer_ball": {"x": 4.3, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 4.05, "y": 2.7},
+  "red_1": {"x": 2.7, "y": 1.3},
+  "red_2": {"x": 3.4, "y": -0.5}
+}
+ASSISTANT: {
+  "assignments": {
+    "blue_1": {
+      "role": "goalie",
+      "action": "Move",
+      "x": -4.0,
+      "y": 0.0
+    },
+    "blue_2": {
+      "role": "attacker",
+      "action": "Kick"
     }
   }
 }
