@@ -1,0 +1,37 @@
+--- EXAMPLE 1: OWN THROW-IN - APPROACH BALL ---
+INPUT: {
+  "match_state": {"status": "ball_out", "restart_team": "blue"},
+  "soccer_ball": {"x": 1.2, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 0.2, "y": 1.5},
+  "blue_3": {"x": 2.0, "y": 1.0},
+  "red_1": {"x": 2.5, "y": 1.8},
+  "red_2": {"x": 3.0, "y": 0.0},
+  "red_3": {"x": -1.0, "y": -1.0}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Move", "x": 1.0, "y": 2.55},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 2.2, "y": 1.0}
+  }
+}
+
+--- EXAMPLE 2: OWN THROW-IN - PASS TO TEAMMATE ---
+INPUT: {
+  "match_state": {"status": "ball_out", "restart_team": "blue"},
+  "soccer_ball": {"x": 1.2, "y": 2.8},
+  "blue_1": {"x": -4.0, "y": 0.0},
+  "blue_2": {"x": 1.05, "y": 2.58},
+  "blue_3": {"x": 2.2, "y": 1.0},
+  "red_1": {"x": 3.5, "y": 2.0},
+  "red_2": {"x": 3.0, "y": 0.0},
+  "red_3": {"x": -1.0, "y": -1.0}
+}
+OUTPUT: {
+  "assignments": {
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
+    "blue_2": {"role": "attacker", "action": "Kick", "target_x": 2.2, "target_y": 1.0},
+    "blue_3": {"role": "attacker", "action": "Move", "x": 2.2, "y": 1.0}
+  }
+}
