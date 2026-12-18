@@ -1,0 +1,35 @@
+{
+  "scenario_name": "3vs3_kickoff_opp",
+  "mode": "3vs3",
+  "tactical_situation": "Opponent kickoff (red): ball starts in red's goal, referee counts a blue goal, warps all bots to the kickoff formation; red kicks off",
+  "entities": {
+    "soccer_ball": {
+      "x": 4.6,
+      "y": 0.0
+    },
+    "blue_1": {
+      "x": -4.2,
+      "y": 0.0
+    },
+    "blue_2": {
+      "x": -1.5,
+      "y": 1.5
+    },
+    "blue_3": {
+      "x": -1.5,
+      "y": -1.5
+    },
+    "red_1": {
+      "x": 4.2,
+      "y": 0.0
+    },
+    "red_2": {
+      "x": 1.5,
+      "y": 1.5
+    },
+    "red_3": {
+      "x": 1.5,
+      "y": -1.5
+    }
+  }
+}

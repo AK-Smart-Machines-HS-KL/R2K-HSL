@@ -1,0 +1,35 @@
+{
+  "scenario_name": "3vs3_corner_opp",
+  "mode": "3vs3",
+  "tactical_situation": "Opponent corner (red): referee whistles corner_kick_in ~0.5 s after start, ball to flag (-4.3, 2.8); blue defends, keeps 2 m, clears the ball",
+  "entities": {
+    "soccer_ball": {
+      "x": -4.6,
+      "y": 2.75
+    },
+    "blue_1": {
+      "x": -4.3,
+      "y": -0.5
+    },
+    "blue_2": {
+      "x": -4.25,
+      "y": 2.45
+    },
+    "blue_3": {
+      "x": -3.7,
+      "y": -0.6
+    },
+    "red_1": {
+      "x": 4.2,
+      "y": 0.0
+    },
+    "red_2": {
+      "x": -3.5,
+      "y": 2.5
+    },
+    "red_3": {
+      "x": -3.2,
+      "y": -0.3
+    }
+  }
+}

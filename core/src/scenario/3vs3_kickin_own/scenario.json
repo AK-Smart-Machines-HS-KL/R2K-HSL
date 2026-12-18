@@ -1,0 +1,35 @@
+{
+  "scenario_name": "3vs3_kickin_own",
+  "mode": "3vs3",
+  "tactical_situation": "Own kick-in (blue): referee whistles ball_out ~0.5 s after start, ball on the sideline (2.0, 3.0); blue_2 plays it in to blue_3",
+  "entities": {
+    "soccer_ball": {
+      "x": 2.0,
+      "y": 3.15
+    },
+    "blue_1": {
+      "x": -4.0,
+      "y": 0.0
+    },
+    "blue_2": {
+      "x": 1.2,
+      "y": 2.4
+    },
+    "blue_3": {
+      "x": 3.0,
+      "y": 0.5
+    },
+    "red_1": {
+      "x": 4.2,
+      "y": 0.2
+    },
+    "red_2": {
+      "x": 1.7,
+      "y": 2.8
+    },
+    "red_3": {
+      "x": 3.6,
+      "y": 1.9
+    }
+  }
+}

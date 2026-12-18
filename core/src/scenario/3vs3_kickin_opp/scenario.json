@@ -1,0 +1,35 @@
+{
+  "scenario_name": "3vs3_kickin_opp",
+  "mode": "3vs3",
+  "tactical_situation": "Opponent kick-in (red): referee whistles ball_out ~0.5 s after start, ball on the sideline (-1.5, 3.0); blue keeps 2 m and covers red_3",
+  "entities": {
+    "soccer_ball": {
+      "x": -1.5,
+      "y": 3.15
+    },
+    "blue_1": {
+      "x": -4.2,
+      "y": 0.3
+    },
+    "blue_2": {
+      "x": -1.3,
+      "y": 2.7
+    },
+    "blue_3": {
+      "x": -3.0,
+      "y": 0.8
+    },
+    "red_1": {
+      "x": 4.2,
+      "y": 0.0
+    },
+    "red_2": {
+      "x": -0.5,
+      "y": 2.4
+    },
+    "red_3": {
+      "x": -2.6,
+      "y": 1.2
+    }
+  }
+}

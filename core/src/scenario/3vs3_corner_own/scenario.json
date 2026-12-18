@@ -1,0 +1,35 @@
+{
+  "scenario_name": "3vs3_corner_own",
+  "mode": "3vs3",
+  "tactical_situation": "Own corner (blue): referee whistles corner_kick_in ~0.5 s after start, ball to flag (4.3, 2.8); near post crowded, long corner to blue_3",
+  "entities": {
+    "soccer_ball": {
+      "x": 4.6,
+      "y": 2.75
+    },
+    "blue_1": {
+      "x": -4.0,
+      "y": 0.0
+    },
+    "blue_2": {
+      "x": 3.5,
+      "y": 2.5
+    },
+    "blue_3": {
+      "x": 2.4,
+      "y": -1.6
+    },
+    "red_1": {
+      "x": 4.3,
+      "y": -0.6
+    },
+    "red_2": {
+      "x": 4.25,
+      "y": 2.45
+    },
+    "red_3": {
+      "x": 4.2,
+      "y": 0.3
+    }
+  }
+}
