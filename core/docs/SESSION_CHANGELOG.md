@@ -3,6 +3,74 @@
 > For full history (2026-07-13 to 2026-08-02), see `SESSION_CHANGELOG_archive.md`.
 > Compressed on 2026-08-05. Key findings are in the power files and `LESSONS_LEARNED.md`.
 
+## 2026-12-17 — Corner kick 3vs3: rules and samples per Prof. Müller's requirements
+
+**Goal:** Align the 3vs3 corner kick with Prof. Müller's requirements:
+RoboCup rules in the prompt, short and long corner, shorter prompts; fix the
+set-piece thread of the evaluator. AI session with Claude; I ran and checked
+every change myself. Author: Donald Richter Donchi (student project
+"situation-dependent few-shot samples", Advanced Robotics WS 26/27).
+
+**Done:**
+- `rules_corner_kick_in.txt` rewritten (1959 → 1124 characters): opponent
+  corner with at least 2 m distance; goalkeeper at the far post (overrides
+  GOAL LINE COVER from `rules_core.txt` for corners); terms short and long
+  corner; "pass" replaced; 2vs2 paragraphs removed.
+- `samples_corner_kick_in_red_3vs3.txt`: target points only. Goalkeeper
+  (-4.0, -0.5) or (-4.0, 0.5); blue_2 2.09 m instead of 1.95 m from the ball;
+  blue_3 covers red_3 on the goal side.
+- `samples_corner_kick_in_blue_3vs3.txt`: 6 → 5 examples. 3 short corners
+  (former examples 1, 2, 4) and 2 long corners, both on the lower side, so
+  that the scenario `3vs3_corner_own` (upper side) tests the transfer. All
+  opponents at least 2.05 m from the ball.
+- `r2k_evaluator.py` file version 0.3: file header; set-piece thread honours
+  `--explain` (600 tokens, analysis/oracle, flag in the trace); line break in
+  the prompt fixed (previously the characters `\n` as text); set-piece
+  timeouts as named constants.
+- 7 scenario folders `core/src/scenario/3vs3_*` (corner, throw-in, kickoff,
+  each own and opponent; plus short corner) and
+  `ANLEITUNG_Standardsituationen.md` (German, team-internal guide).
+- Checks: `pytest tests/test_set_piece.py tests/test_prompt_assembly.py`
+  → 28 passed. Corner prompt without explain: blue 10 827, red 8 838
+  characters; with explain: 12 845 / 10 391; all samples valid JSON.
+- Gazebo: `3vs3_corner_own` ran twice (runs `…_112223`, `…_123217`): the
+  referee whistles CORNER for blue, the ball is placed at the corner flag
+  (4.30, 2.80); no LLM response in time on my laptop (55–143 s per response).
+
+**Decisions:**
+- Few-shot format unchanged, no new keys in the samples (non-goal of the task).
+- No computation of free passing lanes in my own tools; that is the
+  TeamCaptain's job (Prof. Müller, 2026-11-12).
+- 3vs3 only; I no longer maintain the 2vs2 sample files (Prof. Müller, 2026-12-10).
+- `kpi_targets.json` for corners only after the runs without samples; no
+  estimated thresholds.
+- Simulation: no GameController in Gazebo; the referee whistles and the
+  simulator places ball and robots (Prof. Müller, 2026-12-17).
+
+**Files touched:**
+- core/src/strategy/fragments/rules_corner_kick_in.txt
+- core/src/strategy/fragments/samples_corner_kick_in_red_3vs3.txt
+- core/src/strategy/fragments/samples_corner_kick_in_blue_3vs3.txt
+- core/src/ai_tactics/r2k_evaluator.py
+- core/src/scenario/3vs3_* (7 folders), core/src/scenario/ANLEITUNG_Standardsituationen.md
+- core/docs/SESSION_CHANGELOG.md
+
+**Files deleted:** none
+
+**Not yet done:**
+- Runs on the loan laptop (expected response time about 2 s); otherwise
+  pause Gazebo while the model answers.
+- Check `prompt_eval_count` against `num_ctx` 4096.
+- Kickoff on status `goal`.
+
+**Next:**
+- Pilot run `3vs3_corner_own` on the loan laptop.
+
+**Blockers:**
+- None (commits are in the KICKERS repository, loan laptop received).
+
+---
+
 ## 2026-09-12/14 — Match-slot fix → regression gate → branch/commit/push → overview v2
 
 **Goal:** Diagnose the immobile blue bots → ship + verify the fix → the full
