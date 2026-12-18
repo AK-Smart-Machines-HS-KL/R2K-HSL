@@ -1,3 +1,17 @@
+# =============================================================================
+# r2k_evaluator.py - changes for situation-dependent few-shot samples
+# (student project "Situation-dependent few-shot samples for the tactical AI",
+#  Advanced Robotics WS 26/27, supervisor Prof. Adrian Mueller)
+# Author:  Donald Richter Donchi, HS Kaiserslautern / R-ZWEI KICKERS
+# Version: 0.3   Date: 2026-12-17
+# Changes:
+#   0.1  Samples per restart team (restart_team) for corner_kick_in and
+#        ball_out; prompt cache keyed by status, mode and restart_team.
+#   0.2  Dedicated thread requests the LLM as soon as a set piece starts;
+#        responses arriving after the set piece has ended are discarded.
+#   0.3  Set-piece request honours --explain (analysis/oracle, 600 tokens);
+#        line break in the set-piece prompt fixed; timeouts as named constants.
+# =============================================================================
 import json
 import math
 import time
@@ -23,6 +37,10 @@ SCENARIO_PATH = os.path.join(BASE_DIR, "ai_tactics", "active_scenario.json")
 # FIX 1: Harte Bindung an natives lokales IPv4
 OLLAMA_URL = os.getenv("R2K_OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
 MODEL_NAME = os.getenv("R2K_OLLAMA_MODEL", "qwen2.5-coder:3b")
+
+# Set-piece request (situation-dependent few-shot samples)
+SET_PIECE_REQUEST_TIMEOUT_S = 150.0  # Ollama timeout, same value as the main loop
+PHASE_MONITOR_INTERVAL_S = 0.03      # polling interval of the match-phase monitor
 
 # --- Phase 1 instrumentation: LLM trace logger ---
 RUN_ID = os.getenv("R2K_RUN_ID", f"run_{int(time.time())}")
@@ -1684,14 +1702,20 @@ def main():
             }
 
             system_prompt = _get_sys_prompt(status, restart_team)
-            tokens_limit = 150
+            is_explain = os.getenv("R2K_EXPLAIN", "0") == "1"
+            tokens_limit = 600 if is_explain else 150
+            req_keys = (
+                "Include 'analysis', 'oracle', and 'assignments' keys."
+                if is_explain
+                else "Output ONLY the 'assignments' key."
+            )
 
             payload = {
                 "model": MODEL_NAME,
                 "prompt": (
                     json.dumps(snapshot)
-                    + "\\n\\nCRITICAL: Output ONLY valid JSON. "
-                    + "Output ONLY the 'assignments' key."
+                    + "\n\nCRITICAL: Output ONLY valid JSON. "
+                    + req_keys
                 ),
                 "system": system_prompt,
                 "format": "json",
@@ -1713,7 +1737,7 @@ def main():
 
             started = time.monotonic()
             response = requests.post(
-                OLLAMA_URL, json=payload, timeout=150.0
+                OLLAMA_URL, json=payload, timeout=SET_PIECE_REQUEST_TIMEOUT_S
             )
             latency_ms = int(
                 (time.monotonic() - started) * 1000
@@ -1745,7 +1769,7 @@ def main():
             log_llm_call(
                 snapshot, system_prompt, raw_response,
                 0 if parsed else parse_code,
-                latency_ms, tokens_limit, False, timings
+                latency_ms, tokens_limit, is_explain, timings
             )
 
             if not parsed:
@@ -1851,7 +1875,7 @@ def main():
             except (OSError, ValueError, TypeError):
                 pass
 
-            time.sleep(0.03)
+            time.sleep(PHASE_MONITOR_INTERVAL_S)
 
     if not CALIB and _active_mode != "demo":
         threading.Thread(
