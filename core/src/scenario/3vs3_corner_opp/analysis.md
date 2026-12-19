@@ -1,9 +1,8 @@
 <!--
-  Taktiktafel 3vs3_corner_opp · Projekt B2 (Situationsabhaengige Few-Shot-Samples)
-  Autor: Donald Richter Donchi · HS Kaiserslautern, R-ZWEI KICKERS
-  Version 0.2 · 17.12.2026 · Entwurf, noch nicht im Simulator gemessen
-  0.1  Startaufstellung mit Referee-Ausloeser, Expert/Oracle fuer Abwehr
-  0.2  Score-Abschnitt auf 'pending'; Korrekturen nach Pruefung vom 17.12.2026
+  Scenario 3vs3_corner_opp: situation-dependent few-shot samples for set pieces
+  Author: Donald Richter Donchi, HS Kaiserslautern, R-ZWEI KICKERS
+  Version 0.3, 19.12.2026. Board drawn in the format of the scenario catalog.
+  Not yet measured with the new samples.
 -->
 # 3vs3_corner_opp
 
@@ -12,47 +11,70 @@
 ## Start (referee trigger)
 
 The ball starts just behind blue's goal line, wide of the posts, at (-4.6, 2.75).
-blue_2 (-4.25, 2.45) is the closest bot (0.46 m), so the referee records blue as
-the last toucher. After about 0.5 s (5 frames) the referee whistles
-`corner_kick_in` for red, places the ball at the corner flag (-4.3, 2.8), moves
-blue_2 2 m away to about (-4.0, 0.8) and freezes blue for up to 5 s. The corner
-ends when a red bot is within 0.3 m of the ball, or after 5 s.
+blue_2 (-4.25, 2.45) is the closest bot, so the referee records blue as the last
+toucher. After about 0.5 s the referee whistles `corner_kick_in` for red, places
+the ball at the corner flag (-4.3, 2.8) and moves blue_2 2 m away to (-4.02, 0.82).
 
-![after whistle](field_diagram_whistle.png)
+Rules (HSL rules, §13.1 and §13.3): a corner kick is a direct free kick. Only red
+may touch the ball until it is played; blue keeps at least 2 m distance. After the
+kick the ball is free. Known limitation: the current referee ends the corner when
+a red bot is within 0.3 m of the ball. This is a test artifact and differs from
+the rules; the team will adapt it.
+
+![referee trigger: before and after the whistle](field_diagram_whistle.png)
 
 ## Expert (Analysis)
 
 Red corner from the corner flag (-4.3, 2.8) in front of blue's goal. red_2
-(-3.5, 2.5) is the corner taker, 0.85 m from the ball. red_3 (-3.2, -0.3) waits
-in front of the far post. blue_2 (-4.0, 0.8) stands at the near post, about 2.0 m
-from the ball (2.02 m, centre to centre). blue_1, the goalie, covers the far post at (-4.3, -0.5). blue_3
-(-3.7, -0.6) is goal-side of red_3, 0.6 m away.
+(-3.5, 2.5) takes the corner. red_3 (-3.2, -0.3) is the receiver. The dangerous
+pass point is the edge of the penalty area (-2.6, 0.9): the line is free and red_3
+can be there after about 2.7 s. Passes in front of the goal (-3.4, 0.4) and to the
+near post (-4.1, 1.2) are already blocked by blue_2 at t = 0. From (-2.6, 0.9) red
+has no free shot lane at t = 0 (blue_2 and blue_1 stand in front of the goal).
+The goalie blue_1 starts at (-4.3, -0.5), behind the goal line, and steps onto
+the line at the far post.
+
+Movement and timing (from the whistle, t = 0):
+
+| Bot | From | To | Tempo | Note |
+|---|---|---|---|---|
+| blue_1 | (-4.3, -0.5) | (-4.0, -0.5) | 0.3 m/s | goalie at the far post, between the posts |
+| blue_2 | (-4.02, 0.82) | (-3.15, 1.1) | 0.5 m/s | closes the gap to the ball, target 2.05 m from the ball |
+| blue_3 | (-3.7, -0.6) | (-3.15, 0.5) | 0.8 m/s | goal side of the pass point, target 2.57 m from the ball |
+| red_2 | (-3.5, 2.5) | run-up (-4.53, 3.06) | assumed | kicks at about 2.9 s |
+| red_3 | (-3.2, -0.3) | (-2.6, 0.9) | assumed | ball arrives at about 4.1 s |
 
 ## Oracle (Strategy)
 
-Defend the corner: every blue bot stays at least 2 m from the ball until it is
-played. blue_2 holds the near post, blue_1 covers the far post, blue_3 marks red_3
-goal-side. After the corner kick the closest blue bot clears the ball out of the
-goal area.
+Defend the corner: every blue target stays at least 2 m from the ball until it is
+played. blue_3 goes to the goal side of the dangerous pass point, blue_2 closes
+the gap between ball and goal, blue_1 covers the far post. After the corner kick
+the closest blue bot clears the ball out of the penalty area.
 
 ```
 blue_1 cover the goal line at (-4.0, -0.5)
-blue_2 move to (-4.0, 0.8)
-blue_3 move to (-3.7, -0.6)
+blue_2 move to (-3.15, 1.1)
+blue_3 move to (-3.15, 0.5)
 ```
 
 ## Output to bridge
 
 ```
 blue_1 move to (-4.0, -0.5)
-blue_2 move to (-4.0, 0.8)
-blue_3 move to (-3.7, -0.6)
+blue_2 move to (-3.15, 1.1)
+blue_3 move to (-3.15, 0.5)
 ```
 
 ## Success in 0-4 s
 
-Within 2-3 s after the corner kick the ball leaves blue's goal area; no goal for
-red; no blue bot closer than 2 m to the ball before the kick.
+The referee reports `corner_kick_in` with `restart_team = red`. All blue targets
+are at least 2 m from the ball. After the corner kick the ball leaves the penalty
+area within 2-3 s; no goal against; the tactical score does not drop strongly.
+
+Verdict as in the scenario catalog: correct = same roles, actions and targets
+(within 0.50 m); acceptable = other, but legal and tactically sound solution;
+wrong = role, action or target off by more than 0.50 m, missing assignment or
+goalie contract broken.
 
 ## Score delta
 
