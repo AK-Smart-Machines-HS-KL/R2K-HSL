@@ -16,7 +16,7 @@ RUN pip3 install --upgrade pip
 # Fix: rm -rf ros2_ws/build ros2_ws/install, then re-run colcon build. The rosidl CMake
 # fallback (python3 -c "import numpy; print(numpy.get_include())") resolves the path
 # automatically on a clean build. See AGENTS.md "Docker colcon rebuild (U24)".
-RUN pip3 install "numpy<2.0.0" "scipy==1.10.1" "matplotlib==3.7.1" PyQt6 requests "mplsoccer==1.1.12" --force-reinstall
+RUN pip3 install "numpy<2.0.0" "scipy==1.10.1" "matplotlib==3.7.1" "filterpy==1.4.5" "pytest==7.4.4" PyQt6 requests "mplsoccer==1.1.12" --force-reinstall
 
 # 3. Code kopieren und ROS sourcen
 COPY . /workspace

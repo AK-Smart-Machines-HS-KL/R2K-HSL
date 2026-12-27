@@ -3,6 +3,79 @@
 > For full history (2026-07-13 to 2026-08-02), see `SESSION_CHANGELOG_archive.md`.
 > Compressed on 2026-08-05. Key findings are in the power files and `LESSONS_LEARNED.md`.
 
+## 2026-12-27: Rename object filter package to Kalman filter
+
+**Goal:** Apply the requested package name and the project's real maintainer contact before the first local commit.
+
+**Done:**
+- Renamed the source package to `core/src/ros2_ws/src/r2k_kalman_filter/` and updated the Python package, ROS resource marker, setup metadata, imports, and import test accordingly.
+- Set the maintainer contact to `magi0008@stud.hs-kl.de` in `package.xml` and `setup.py`.
+- Removed the old generated `build/r2k_object_filter` and `install/r2k_object_filter` directories inside the Docker container because they were root-owned. No tracked source files were deleted.
+- Verification: direct pytest run passed (`1 passed`), `colcon build --packages-select r2k_kalman_filter` succeeded, `colcon test` reported `1 test, 0 errors, 0 failures`, and the installed package imported as `r2k_kalman_filter 0.1.0`.
+
+**Files touched:**
+- `core/docs/SESSION_CHANGELOG.md`
+- `core/src/ros2_ws/src/r2k_kalman_filter/package.xml`
+- `core/src/ros2_ws/src/r2k_kalman_filter/setup.py`
+- `core/src/ros2_ws/src/r2k_kalman_filter/setup.cfg`
+- `core/src/ros2_ws/src/r2k_kalman_filter/resource/r2k_kalman_filter`
+- `core/src/ros2_ws/src/r2k_kalman_filter/r2k_kalman_filter/`
+- `core/src/ros2_ws/src/r2k_kalman_filter/test/test_package_import.py`
+
+**Files deleted:**
+- No tracked files. Only stale generated artifacts for the former package name were removed.
+
+**Not yet done:**
+- The actual Kalman filter core remains unimplemented. The license field remains an explicit placeholder.
+- All source changes remain uncommitted and unpushed.
+
+**Next:**
+- Implement the filter data models and single-object Kalman filter core.
+
+**Blockers:**
+- None for the next implementation card.
+
+## 2026-12-27: Sensor fusion package bootstrap
+
+**Goal:** Prepare the student project branch and create a tested package foundation for the moving-object Kalman filter library.
+
+**Done:**
+- Fetched `projects/sensorFusion` and `origin/main`, checked out local branch `projects/sensorFusion` at `6b2a228`, and confirmed that `origin/main` contains additional unrelated changes. No merge or rebase was performed.
+- Added the standalone `ament_python` package `r2k_object_filter` with separate core, adapter, tracking, and test modules under `core/src/ros2_ws/src/r2k_object_filter/`.
+- Added `filterpy==1.4.5` and `pytest==7.4.4` to the Docker dependency installation in `core/src/Dockerfile:19`. The existing NumPy and SciPy pins remain unchanged.
+- Verification inside `core_gazebo`: direct package pytest run passed (`1 passed`), `colcon build --packages-select r2k_object_filter` completed without package warnings, and `colcon test` reported `1 test, 0 errors, 0 failures`. The installed package and all runtime dependencies also imported successfully outside the source directory.
+- Existing fast regression suite: initial collection requires `/tools/gen_score_chart.py`, which is outside the current `core/src` Docker mount. With that test file excluded, the run reached `253 passed, 12 skipped, 1 failed`; the remaining failure expects `/launch_r2k.sh`, also outside the mount. These pre-existing test-environment issues were not changed.
+
+**Files touched:**
+- `core/src/Dockerfile`
+- `core/docs/SESSION_CHANGELOG.md`
+
+**New files (untracked):**
+- `core/src/ros2_ws/src/r2k_object_filter/package.xml`
+- `core/src/ros2_ws/src/r2k_object_filter/setup.py`
+- `core/src/ros2_ws/src/r2k_object_filter/setup.cfg`
+- `core/src/ros2_ws/src/r2k_object_filter/resource/r2k_object_filter`
+- `core/src/ros2_ws/src/r2k_object_filter/r2k_object_filter/__init__.py`
+- `core/src/ros2_ws/src/r2k_object_filter/r2k_object_filter/core/__init__.py`
+- `core/src/ros2_ws/src/r2k_object_filter/r2k_object_filter/adapters/__init__.py`
+- `core/src/ros2_ws/src/r2k_object_filter/r2k_object_filter/tracking/__init__.py`
+- `core/src/ros2_ws/src/r2k_object_filter/test/test_package_import.py`
+
+**Files deleted:**
+- None.
+
+**Not yet done:**
+- Filter data models, Kalman prediction and correction, JSON replay, multi-object tracking, and ROS 2 runtime integration are not implemented yet.
+- The branch has not been synchronized with the newer `origin/main`; the divergence remains documented for a separate decision.
+- Package license and maintainer contact remain explicit placeholders.
+- All changes are local, uncommitted, and unpushed.
+
+**Next:**
+- Implement the observation and estimate data models and the single-object Kalman filter core with synthetic unit tests.
+
+**Blockers:**
+- None for the ROS-independent filter core. The legacy full-suite Docker path layout requires a separate infrastructure fix if full regression evidence is needed.
+
 ## 2026-09-12/14 — Match-slot fix → regression gate → branch/commit/push → overview v2
 
 **Goal:** Diagnose the immobile blue bots → ship + verify the fix → the full
