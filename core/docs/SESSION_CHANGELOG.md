@@ -3,6 +3,95 @@
 > For full history (2026-07-13 to 2026-08-02), see `SESSION_CHANGELOG_archive.md`.
 > Compressed on 2026-08-05. Key findings are in the power files and `LESSONS_LEARNED.md`.
 
+## 2026-12-28 — Kickoff after a goal; context size of the match requests
+
+**Goal:** Close card 2 (evaluator): load the kickoff fragments after a goal
+and stop Ollama from cutting the set-piece prompts. AI session with Claude;
+I ran and checked every step myself. Author: Donald Richter Donchi (student
+project "situation-dependent few-shot samples", Advanced Robotics WS 26/27).
+
+**Done:**
+- `r2k_evaluator.py` file version 0.4 (commit `955a153`):
+  - `TEAM_SET_PIECE_STATUSES = ("corner_kick_in", "ball_out", "goal")`
+    replaces the eight hard-coded tuples. After a goal the set-piece thread
+    asks the model at once, and the samples are chosen per restart team.
+  - `FRAGMENT_NAME_FOR_STATUS = {"goal": "kickoff"}`: on status `goal` the
+    evaluator loads `rules_kickoff.txt` and `samples_kickoff_<team>_<mode>.txt`,
+    falling back to `samples_kickoff.txt`. Load order of the fragments unchanged.
+  - `OLLAMA_NUM_CTX` (default 8192, `R2K_NUM_CTX=4096` restores the old value)
+    for the three match requests; the demo compiler keeps 4096.
+  - `_warm_up_model()` loads the model once with this context size at
+    startup, so the first answers of a match include no model reload.
+- New `tests/test_set_piece_prompt_selection.py` (13 tests, temporary
+  fragments): restart-team samples, kickoff after a goal, fallback, fragment
+  order, prompt cache per team, context size. 40 of 40 passed together with
+  `test_set_piece.py` and `test_prompt_assembly.py`.
+
+**Decisions:**
+- `num_ctx` 8192: measured on 2026-12-19 with `--explain`, the corner prompt
+  for blue had 5009 tokens (4154 after shortening the samples) and was cut at
+  4096 without a warning. Test run `3vs3_corner_own_strat_aggro_20261219_170712`
+  with 8192: no prompt cut, response time p50 2.0 s.
+- `launch_r2k.sh` stays unchanged (team file); the warm-up lives in the evaluator.
+  I inform Wilhelm and Prof. Müller and switch back if the team prefers
+  another way.
+
+**Files touched:**
+- core/src/ai_tactics/r2k_evaluator.py
+- core/src/tests/test_set_piece_prompt_selection.py (new)
+- core/docs/SESSION_CHANGELOG.md
+
+**Files deleted:** none
+
+**Not yet done:**
+- `rules_kickoff.txt` only describes a blue kickoff; red kickoff follows with card 7.
+- Corner rules and samples still uncommitted (aligned with the boards next).
+
+**Next:**
+- Align corner rules and samples with the boards in `core/src/scenario/3vs3_corner_*`.
+- Measurement series corner: per board 5 runs without and 5 with samples.
+
+**Blockers:**
+- None.
+
+---
+
+## 2026-12-19 — Loan laptop, pilot run, corner scenario folders
+
+**Goal:** Move the project to the loan laptop, measure the response time and
+draw the corner boards in the scenario catalog format.
+
+**Done:**
+- Loan laptop (Ubuntu 22.04.5, RTX 4050 6 GB): ROS 2 Humble native, colcon
+  build, venv; tests passed as on my laptop.
+- Pilot run `3vs3_corner_own_strat_aggro_20261219_080756` (`qwen2.5:3b`,
+  `num_ctx` 4096, `--explain`): 339 answers, p50 2.42 s, max 5.24 s
+  (before: 55–143 s on my laptop). 283 of 339 answers valid; the rest were
+  discarded by the phase check as intended.
+- Scenario folders `3vs3_corner_own`, `3vs3_corner_opp`, `3vs3_shortcorner_own`
+  (commit `e73b20a`): `field_diagram.png` and `field_diagram_whistle.png` in
+  the catalog format, `analysis.md` in English (expert analysis, movement
+  table, oracle, output to bridge, success in 0–4 s).
+
+**Decisions:**
+- Own corner: the goalkeeper follows the ball side up to (-4.0, 0.85)
+  (GOAL LINE COVER and scenario catalog), instead of a fixed (-4.0, 0.0).
+- Referee 0.3 m release: per HSL rules §13.1 the corner ends when the ball is
+  played or the timer runs out; the team confirmed the 0.3 m as a test
+  artifact (Discord, 2026-12-19). Noted in each `analysis.md`.
+
+**Files touched:**
+- core/src/scenario/3vs3_corner_own/*, 3vs3_corner_opp/*, 3vs3_shortcorner_own/*
+
+**Files deleted:** none
+
+**Next:** see 2026-12-28.
+
+**Blockers:**
+- Prompt longer than `num_ctx` 4096 (solved 2026-12-28).
+
+---
+
 ## 2026-12-17 — Corner kick 3vs3: rules and samples per Prof. Müller's requirements
 
 **Goal:** Align the 3vs3 corner kick with Prof. Müller's requirements:
