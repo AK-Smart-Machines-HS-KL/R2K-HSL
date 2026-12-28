@@ -3,7 +3,7 @@
 # (student project "Situation-dependent few-shot samples for the tactical AI",
 #  Advanced Robotics WS 26/27, supervisor Prof. Adrian Mueller)
 # Author:  Donald Richter Donchi, HS Kaiserslautern / R-ZWEI KICKERS
-# Version: 0.3   Date: 2026-12-17
+# Version: 0.4   Date: 2026-12-28
 # Changes:
 #   0.1  Samples per restart team (restart_team) for corner_kick_in and
 #        ball_out; prompt cache keyed by status, mode and restart_team.
@@ -11,6 +11,10 @@
 #        responses arriving after the set piece has ended are discarded.
 #   0.3  Set-piece request honours --explain (analysis/oracle, 600 tokens);
 #        line break in the set-piece prompt fixed; timeouts as named constants.
+#   0.4  Kickoff fragments are loaded after a goal (status "goal"), per
+#        restart team like corner kicks and throw-ins; context size of the
+#        match requests as a named constant (OLLAMA_NUM_CTX, default 8192)
+#        and a warm-up request with the same context size at startup.
 # =============================================================================
 import json
 import math
@@ -37,6 +41,18 @@ SCENARIO_PATH = os.path.join(BASE_DIR, "ai_tactics", "active_scenario.json")
 # FIX 1: Harte Bindung an natives lokales IPv4
 OLLAMA_URL = os.getenv("R2K_OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
 MODEL_NAME = os.getenv("R2K_OLLAMA_MODEL", "qwen2.5-coder:3b")
+# Context size (tokens) of the match requests. With --explain the set-piece
+# prompts are longer than 4096 tokens (measured 2026-12-19: corner kick blue
+# 5009 tokens), and Ollama silently cuts a prompt that does not fit.
+# R2K_NUM_CTX=4096 restores the previous value without a code change.
+OLLAMA_NUM_CTX = int(os.getenv("R2K_NUM_CTX", "8192"))
+# Timeout for the warm-up request that loads the model with OLLAMA_NUM_CTX.
+MODEL_WARM_UP_TIMEOUT_S = 180.0
+# Set pieces whose rules and samples depend on the restart team.
+TEAM_SET_PIECE_STATUSES = ("corner_kick_in", "ball_out", "goal")
+# After a goal the referee reports "goal" until the kickoff; the kickoff
+# fragments (rules_kickoff.txt, samples_kickoff*.txt) apply to this phase.
+FRAGMENT_NAME_FOR_STATUS = {"goal": "kickoff"}
 
 # Set-piece request (situation-dependent few-shot samples)
 SET_PIECE_REQUEST_TIMEOUT_S = 150.0  # Ollama timeout, same value as the main loop
@@ -1475,8 +1491,9 @@ def _assemble_prompt(status, mode, n_blue=3, restart_team=None):
       2. rules_core.txt (static)
       3. rules_<status>.txt (game-phase; falls back to rules_<mode>.txt)
       4. rules_<mode>.txt (mode rules — always loaded; rules_<status> is ADDITIVE)
-      5. Restart-team samples for corner kicks and throw-ins when available;
-         otherwise samples_<status>.txt
+      5. Restart-team samples for corner kicks, throw-ins and the kickoff
+         after a goal when available; otherwise samples_<status>.txt
+         (status "goal" uses the kickoff fragments)
       6. samples_<mode>.txt (always loaded as additional examples)
 
     Note: game-phase fragments are ADDITIVE to mode fragments, not replacements.
@@ -1509,9 +1526,12 @@ def _assemble_prompt(status, mode, n_blue=3, restart_team=None):
             parts.append(_read_fragment("rules_demo_core.txt") or _read_fragment("rules_core.txt"))
         else:
             parts.append(_read_fragment("rules_core.txt"))
+    # Fragment files are named after the phase they describe; after a goal
+    # the kickoff fragments apply (see FRAGMENT_NAME_FOR_STATUS).
+    fragment_name = FRAGMENT_NAME_FOR_STATUS.get(status, status)
     # Game-phase rules (additive — falls back to nothing if missing)
     if status != "playing":
-        phase_rules = _read_fragment(f"rules_{status}.txt")
+        phase_rules = _read_fragment(f"rules_{fragment_name}.txt")
         if phase_rules:
             parts.append(phase_rules)
     # Mode rules (always loaded)
@@ -1521,14 +1541,14 @@ def _assemble_prompt(status, mode, n_blue=3, restart_team=None):
     if status != "playing":
         phase_samples = ""
         if (
-            status in ("corner_kick_in", "ball_out")
+            status in TEAM_SET_PIECE_STATUSES
             and restart_team in ("blue", "red")
         ):
             phase_samples = _read_fragment(
-                f"samples_{status}_{restart_team}_{mode}.txt"
+                f"samples_{fragment_name}_{restart_team}_{mode}.txt"
             )
         if not phase_samples:
-            phase_samples = _read_fragment(f"samples_{status}.txt")
+            phase_samples = _read_fragment(f"samples_{fragment_name}.txt")
         if phase_samples:
             parts.append(
                 _clean_text_samples(phase_samples, is_explain)
@@ -1550,7 +1570,7 @@ def _get_sys_prompt(status, restart_team=None):
         _active_n_blue = _n_blue_from_mode(_active_mode)
     relevant_restart_team = (
         restart_team
-        if status in ("corner_kick_in", "ball_out")
+        if status in TEAM_SET_PIECE_STATUSES
         else None
     )
     key = (status, _active_mode, relevant_restart_team)
@@ -1668,6 +1688,31 @@ def text_parse(text):
         return None, 2
     return {"assignments": assignments}, 1 if partial else 0
 
+def _warm_up_model():
+    """Load the model once with OLLAMA_NUM_CTX before the match starts.
+
+    Ollama reloads a model when a request asks for another context size.
+    Without this request the first match answers would include that reload.
+    """
+    payload = {
+        "model": MODEL_NAME,
+        "prompt": "",
+        "stream": False,
+        "keep_alive": "1h",
+        "options": {"num_ctx": OLLAMA_NUM_CTX},
+    }
+    started = time.monotonic()
+    try:
+        requests.post(OLLAMA_URL, json=payload, timeout=MODEL_WARM_UP_TIMEOUT_S)
+        print(
+            f"Model {MODEL_NAME} loaded with num_ctx={OLLAMA_NUM_CTX} "
+            f"in {time.monotonic() - started:.1f} s",
+            flush=True,
+        )
+    except Exception as exc:
+        print(f"Model warm-up failed (matches still run): {exc}", flush=True)
+
+
 def main():
     print(f"--- R2K Evaluator (Native Edition) ---", flush=True)
     print(f"Trace log: {LLM_TRACE_PATH}", flush=True)
@@ -1676,6 +1721,11 @@ def main():
     # hardware bots an auto-started waypath is a lab hazard). The waypath is
     # lazy-loaded on the first "resume"/"restart"/task; bots stand until then.
     _demo_state.clear()
+
+    # Load the model with the context size of the match requests, so that
+    # the first answers of a match do not include a model reload.
+    if not CALIB and _determine_mode() != "demo":
+        _warm_up_model()
 
     # Observe match-phase changes independently of Ollama requests.
     import threading
@@ -1724,7 +1774,7 @@ def main():
                 "options": {
                     "temperature": 0.0,
                     "num_predict": tokens_limit,
-                    "num_ctx": 4096,
+                    "num_ctx": OLLAMA_NUM_CTX,
                     "stop": ["<|im_end|>", "<|endoftext|>"]
                 }
             }
@@ -1845,7 +1895,7 @@ def main():
                 current_status = match.get("status", "playing")
                 current_team = (
                     match.get("restart_team")
-                    if current_status in ("corner_kick_in", "ball_out")
+                    if current_status in TEAM_SET_PIECE_STATUSES
                     else None
                 )
                 current_phase = (current_status, current_team)
@@ -1861,7 +1911,7 @@ def main():
 
                         phase_monitor["phase"] = current_phase
 
-                        if current_status in ("corner_kick_in", "ball_out"):
+                        if current_status in TEAM_SET_PIECE_STATUSES:
                             trigger_revision = phase_monitor["revision"]
 
                 if trigger_revision is not None and not TEXT_MODE:
@@ -1924,7 +1974,7 @@ def main():
 
             # Set pieces are handled by the dedicated request worker.
             if (
-                status in ("corner_kick_in", "ball_out")
+                status in TEAM_SET_PIECE_STATUSES
                 and not TEXT_MODE
                 and not CALIB
                 and _active_mode != "demo"
@@ -1951,7 +2001,7 @@ def main():
             else:
                 restart_team = (
                     match_state.get("restart_team")
-                    if status in ("corner_kick_in", "ball_out")
+                    if status in TEAM_SET_PIECE_STATUSES
                     else None
                 )
 
@@ -2029,7 +2079,7 @@ def main():
                 # Include the restart team for corner kicks and throw-ins.
                 # Preserve the optional match-state payload for other phases.
                 include_match_state = (
-                    status in ("corner_kick_in", "ball_out")
+                    status in TEAM_SET_PIECE_STATUSES
                     or os.getenv("R2K_INCLUDE_MATCH_STATE", "0") == "1"
                 )
                 if include_match_state and match_state:
@@ -2057,7 +2107,7 @@ def main():
                     "options": {
                         "temperature": 0.0, 
                         "num_predict": tokens_limit,
-                        "num_ctx": 4096,
+                        "num_ctx": OLLAMA_NUM_CTX,
                         "stop": ["<|im_end|>", "<|endoftext|>"] 
                     }
                 }
@@ -2072,7 +2122,7 @@ def main():
                     "options": {
                         "temperature": 0.0, 
                         "num_predict": tokens_limit,
-                        "num_ctx": 4096,
+                        "num_ctx": OLLAMA_NUM_CTX,
                         "stop": ["<|im_end|>", "<|endoftext|>"] 
                     }
                 }
@@ -2153,7 +2203,7 @@ def main():
 
                     status_changed = latest_status != status
                     restart_team_changed = (
-                        status in ("corner_kick_in", "ball_out")
+                        status in TEAM_SET_PIECE_STATUSES
                         and latest_restart_team != requested_restart_team
                     )
 
