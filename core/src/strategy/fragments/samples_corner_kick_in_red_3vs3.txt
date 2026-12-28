@@ -1,13 +1,8 @@
-
 --- EXAMPLE 1: DEFEND RED CORNER - UPPER SIDE (3vs3) ---
-INPUT: {
-  "match_state": {"status": "corner_kick_in", "restart_team": "red"},
-  "soccer_ball": {"x": -4.3, "y": 2.8}, "blue_1": {"x": -4.0, "y": 0.0},
-  "blue_2": {"x": -3.3, "y": 1.0}, "blue_3": {"x": -3.4, "y": -0.1},
-  "red_1": {"x": 4.1, "y": 0.0}, "red_2": {"x": -4.05, "y": 2.7},
-  "red_3": {"x": -3.0, "y": 0.5}
-}
+INPUT: {"match_state": {"status": "corner_kick_in", "restart_team": "red"}, "soccer_ball": {"x": -4.3, "y": 2.8}, "blue_1": {"x": -4.0, "y": 0.0}, "blue_2": {"x": -3.3, "y": 1.0}, "blue_3": {"x": -3.4, "y": -0.1}, "red_1": {"x": 4.1, "y": 0.0}, "red_2": {"x": -4.05, "y": 2.7}, "red_3": {"x": -3.0, "y": 0.5}}
 OUTPUT: {
+  "analysis": "Red corner in the blue half at (-4.3, 2.8). red_2 takes it; red_3 waits in front of the blue goal.",
+  "oracle": "blue_1 guards the far corner, blue_2 the near post, blue_3 stands between red_3 and the goal; all at least 2 m from the ball.",
   "assignments": {
     "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": -0.5},
     "blue_2": {"role": "defender", "action": "Move", "x": -3.9, "y": 0.75},
@@ -16,17 +11,10 @@ OUTPUT: {
 }
 
 --- EXAMPLE 2: DEFEND RED CORNER - LOWER SIDE (3vs3) ---
-INPUT: {
-  "match_state": {"status": "corner_kick_in", "restart_team": "red"},
-  "soccer_ball": {"x": -4.3, "y": -2.8},
-  "blue_1": {"x": -4.0, "y": 0.0},
-  "blue_2": {"x": -3.3, "y": -1.0},
-  "blue_3": {"x": -3.4, "y": 0.1},
-  "red_1": {"x": 4.1, "y": 0.0},
-  "red_2": {"x": -4.05, "y": -2.7},
-  "red_3": {"x": -3.0, "y": -0.5}
-}
+INPUT: {"match_state": {"status": "corner_kick_in", "restart_team": "red"}, "soccer_ball": {"x": -4.3, "y": -2.8}, "blue_1": {"x": -4.0, "y": 0.0}, "blue_2": {"x": -3.3, "y": -1.0}, "blue_3": {"x": -3.4, "y": 0.1}, "red_1": {"x": 4.1, "y": 0.0}, "red_2": {"x": -4.05, "y": -2.7}, "red_3": {"x": -3.0, "y": -0.5}}
 OUTPUT: {
+  "analysis": "Red corner in the blue half at (-4.3, -2.8). red_2 takes it; red_3 waits in front of the blue goal.",
+  "oracle": "blue_1 guards the far corner, blue_2 the near post, blue_3 stands between red_3 and the goal; all at least 2 m from the ball.",
   "assignments": {
     "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.5},
     "blue_2": {"role": "defender", "action": "Move", "x": -3.9, "y": -0.75},

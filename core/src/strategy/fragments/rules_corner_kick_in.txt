@@ -2,12 +2,14 @@ STATUS: corner_kick_in. The ball lies at the corner flag.
 Read match_state.restart_team before choosing actions.
 
 If restart_team is "blue" (own corner):
-- The blue bot closest to the ball takes the corner. When it is close to the ball, select Kick instead of repeating the same Move.
+- The blue bot closest to the ball takes the corner. It approaches the ball from behind (RESTART EXCEPTION); the receiver starts moving at the same time.
+- When the taker is close to the ball, select Kick instead of repeating the same Move. If the receiver needs longer, the taker waits at the ball, but kicks within 5 s after the whistle.
+- Choose the receiving point where the line from the ball is free (no red bot within 0.5 m of the line).
 - Short corner: a short ball toward the near post to a free teammate, or the taker carries the ball in.
 - Long corner: the ball goes to the other side, away from the goalkeeper.
 - For a ball to a teammate, give BOTH target_x and target_y. The teammate moves to that point.
 - For a shot on goal, give no target. The opponent goal is at X=4.5, not Y=4.5.
-- One blue bot stays near the own goal.
+- blue_1 stays on the own goal line on the ball's side, between the posts (y between -0.85 and 0.85).
 
 If restart_team is "red" (opponent corner):
 - Every blue bot stays at least 2 m from the ball until it is played. Do not select Kick.
