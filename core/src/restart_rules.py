@@ -6,6 +6,7 @@ it. This module holds that decision without ROS, so it can be unit-tested.
 
 Author: Donald Richter Donchi (project B2, R-ZWEI KICKERS)
 Version 1.0, 2026-12-29: first version (corner_kick_in, ball_out)
+Version 1.1, 2026-12-29: time limit 45 s as in the current HSL rules (was 30 s)
 """
 
 import math
@@ -13,9 +14,11 @@ import math
 # Restarts that end by the rules: the ball is played, or the time limit runs out.
 RULE_BASED_RESTARTS = ("corner_kick_in", "ball_out")
 
-# The kicking team has up to 30 s to take a free kick
-# (RoboCup Humanoid League, Laws of the Game 2025, Law 13).
-RESTART_TIME_LIMIT_S = 30.0
+# The ball is in play when it is kicked and clearly moves, or 45 s after the
+# signal (HSL rules, Law 13 Free Kicks, FreeKickTime = 45 in common/variables.tex,
+# github.com/RoboCup-HumanoidSoccerLeague/HSL-Rules; corner kick: Law 17,
+# kick-in: Law 15).
+RESTART_TIME_LIMIT_S = 45.0
 
 # The referee places the ball with an async Gazebo call. The ball counts as
 # placed once it is this close to the restart position.

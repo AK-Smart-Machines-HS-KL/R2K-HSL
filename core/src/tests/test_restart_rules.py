@@ -50,7 +50,7 @@ def test_time_limit_ends_the_restart():
 
 
 def test_time_limit_follows_the_rules():
-    assert RESTART_TIME_LIMIT_S == 30.0
+    assert RESTART_TIME_LIMIT_S == 45.0  # HSL rules, FreeKickTime
 
 
 # --- RefereeNode with ROS stand-ins -------------------------------------------
