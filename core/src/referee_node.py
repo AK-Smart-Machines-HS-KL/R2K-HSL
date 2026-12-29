@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+"""R2K referee: goals, fouls, ball-out and set pieces in Gazebo.
+
+Changes:
+  2026-12-29 (Donald Richter Donchi, project B2): corner_kick_in and ball_out
+             end by the HSL rules (ball played or time limit), see
+             restart_rules.py; before, they ended when a bot of the restart
+             team was within 0.3 m of the ball, or after 5 s.
+"""
 import rclpy
 import json
 import os
@@ -10,6 +18,9 @@ from std_msgs.msg import String
 from geometry_msgs.msg import Twist
 from gazebo_msgs.srv import SetEntityState
 from collections import deque
+
+from restart_rules import (RESTART_TIME_LIMIT_S, RULE_BASED_RESTARTS,
+                           rule_based_restart_step)
 
 RESET_FLAG = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                           'shared_state', 'reset_flag.json')
@@ -52,6 +63,7 @@ class RefereeNode(Node):
         self.BALL_OUT_TIMEOUT = 3.0
         self.RESTART_FREEZE_TIME = 1.0
         self.restart_start_time = None
+        self.ball_placed = False  # rule-based restarts: ball reached restart_pos
         
         # Ball-out foul penalty
         self.BALL_OUT_WARP_DISTANCE = 2.0
@@ -106,6 +118,7 @@ class RefereeNode(Node):
             self.status = "playing"
             self.frozen_bots.clear()
             self.restart_start_time = None
+            self.ball_placed = False
             self.ball_out_event = None
             self.restart_team = None
             self.restart_pos = None
@@ -145,8 +158,16 @@ class RefereeNode(Node):
             # 3. Last-touch tracking
             self._track_last_toucher(ball, entities)
             
+            # 3a. Corner kick and throw-in end by the rules: ball played or time limit
+            if self.status in RULE_BASED_RESTARTS and self.restart_start_time and self.restart_pos:
+                self.ball_placed, end_reason = rule_based_restart_step(
+                    ball, self.restart_pos, self.ball_placed,
+                    time.time() - self.restart_start_time)
+                if end_reason:
+                    self._end_restart(end_reason)
+            
             # 3b. Early restart termination: restart team touches the ball
-            if self.status in ("goal", "ball_out", "goal_kick", "corner_kick_in") and self.restart_start_time and self.restart_team:
+            if self.status in ("goal", "goal_kick") and self.restart_start_time and self.restart_team:
                 for bot_id, bot_pos in entities.items():
                     if bot_id == 'soccer_ball':
                         continue
@@ -162,7 +183,12 @@ class RefereeNode(Node):
             # 5. Restart handling
             if self.restart_start_time:
                 elapsed = time.time() - self.restart_start_time
-                timeout = self.SET_PIECE_COUNTDOWN if self.status in ("goal", "goal_kick", "corner_kick_in", "ball_out") else self.BALL_OUT_TIMEOUT
+                if self.status in RULE_BASED_RESTARTS:
+                    timeout = RESTART_TIME_LIMIT_S  # handled in step 3a
+                elif self.status in ("goal", "goal_kick"):
+                    timeout = self.SET_PIECE_COUNTDOWN
+                else:
+                    timeout = self.BALL_OUT_TIMEOUT
                 if elapsed > timeout:
                     self.status = "playing"
                     self.restart_start_time = None
@@ -247,14 +273,15 @@ class RefereeNode(Node):
         self.last_toucher = None
         self.foul_event = None
     
-    def _end_restart(self):
-        """End restart immediately — restart team touched the ball."""
+    def _end_restart(self, reason="restart team touched ball"):
+        """End the restart now: the ball is free for both teams."""
         self.status = "playing"
         self.restart_start_time = None
         self.ball_out_event = None
         self.foul_event = None
+        self.ball_placed = False
         self.frozen_bots.clear()
-        self.get_logger().info("BALL FREE (early — restart team touched ball)")
+        self.get_logger().info(f"BALL FREE ({reason})")
     
     def _check_ball_out(self, ball):
         x, y = ball['x'], ball['y']
@@ -447,7 +474,7 @@ class RefereeNode(Node):
                 self.get_logger().info(
                     f"🚩 CORNER KICK-IN: {offender} kicked over own goal line. "
                     f"Ball at ({ball_pos[0]:.1f},{ball_pos[1]:.1f}). "
-                    f"{offending_team.upper()} warped+frozen {self.SET_PIECE_COUNTDOWN:.0f}s. Restart: {restart_team}"
+                    f"{offending_team.upper()} warped+frozen until the ball is played. Restart: {restart_team}"
                 )
             else:
                 # Scenario A: attacker kicked over defender's line → goal kick for defender
@@ -470,11 +497,12 @@ class RefereeNode(Node):
         # Warp offending bot
         self._warp_bot(offender, warp_x, warp_y)
         
-        # Freeze all bots on offending team for 5 seconds
+        # Freeze the offending team until the ball is in play (HSL rules: the
+        # opponents keep their distance until the throw-in is taken)
         now = time.time()
         for bot_id in entities:
             if offending_team in bot_id:
-                self.frozen_bots[bot_id] = now + self.BALL_OUT_FREEZE_TIME
+                self.frozen_bots[bot_id] = now + RESTART_TIME_LIMIT_S
         
         # Place ball on the line
         ball_reset_x, ball_reset_y = self._clamp_ball_to_line(ball['x'], ball['y'], out_type)
@@ -497,11 +525,12 @@ class RefereeNode(Node):
         self.restart_pos = {"x": ball_reset_x, "y": ball_reset_y}
         self.status = "ball_out"
         self.restart_start_time = now
+        self.ball_placed = False
         
         self.get_logger().info(
             f"📤 BALL OUT FOUL: {offender} pushed ball out. "
             f"Warped to ({warp_x:.1f},{warp_y:.1f}). "
-            f"{offending_team.upper()} frozen 5s. Restart: {restart_team}"
+            f"{offending_team.upper()} frozen until the ball is played. Restart: {restart_team}"
         )
     
     def _compute_warp_position(self, ball, offender_pos, out_type):
@@ -562,9 +591,11 @@ class RefereeNode(Node):
         """Unified set-piece: place ball, warp nearby opponents, freeze opponents, start countdown."""
         self._reset_ball(ball_pos[0], ball_pos[1])
         self._warp_opponents_away(ball_pos, restart_team, entities)
-        self._freeze_team(opponent_team, entities, self.SET_PIECE_COUNTDOWN)
+        freeze_s = RESTART_TIME_LIMIT_S if set_piece_type in RULE_BASED_RESTARTS else self.SET_PIECE_COUNTDOWN
+        self._freeze_team(opponent_team, entities, freeze_s)
         self.status = set_piece_type
         self.restart_start_time = time.time()
+        self.ball_placed = False
         self.restart_team = restart_team
         self.restart_pos = {"x": ball_pos[0], "y": ball_pos[1]}
         self.ball_out_event = {"type": set_piece_type, "position": {"x": ball_pos[0], "y": ball_pos[1]}}
