@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for the rule-based end of corner kicks and throw-ins (restart_rules.py).
+"""Tests for the rule-based end of corner kicks (restart_rules.py).
 
 The referee tests at the end run RefereeNode with small ROS stand-ins, so they
 need no ROS installation.
 
 Author: Donald Richter Donchi (project B2, R-ZWEI KICKERS)
 Version 1.0, 2026-12-29
+Version 1.1, 2026-12-29: corner kick only, 30 s; throw-in keeps team behaviour
 """
 
 import json
@@ -50,7 +51,7 @@ def test_time_limit_ends_the_restart():
 
 
 def test_time_limit_follows_the_rules():
-    assert RESTART_TIME_LIMIT_S == 45.0  # HSL rules, FreeKickTime
+    assert RESTART_TIME_LIMIT_S == 30.0  # Laws of the Game 2025, Law 13
 
 
 # --- RefereeNode with ROS stand-ins -------------------------------------------
@@ -171,3 +172,19 @@ def test_goal_kick_keeps_team_behaviour(referee):
     clock["now"] += 0.1
     _frame(node, {"x": 3.5, "y": 1.0}, {**BOTS, "red_1": {"x": 3.6, "y": 1.0}})
     assert node.status == "playing"  # restart team within 0.3 m ends it, as before
+
+
+def test_throw_in_keeps_team_behaviour(referee):
+    node, clock = referee
+    node.status = "ball_out"
+    node.restart_team = "blue"
+    node.restart_pos = {"x": 2.0, "y": 3.0}
+    node.restart_start_time = clock["now"]
+    clock["now"] += 0.1
+    _frame(node, {"x": 2.0, "y": 3.0}, {**BOTS, "blue_2": {"x": 2.1, "y": 3.0}})
+    assert node.status == "playing"  # restart team within 0.3 m ends it, as before
+
+
+def test_rule_based_restarts_are_corner_only():
+    from restart_rules import RULE_BASED_RESTARTS
+    assert RULE_BASED_RESTARTS == ("corner_kick_in",)
