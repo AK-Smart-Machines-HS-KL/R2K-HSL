@@ -1,8 +1,8 @@
 <!--
   Scenario 3vs3_corner_own: situation-dependent few-shot samples for set pieces
   Author: Donald Richter Donchi, HS Kaiserslautern, R-ZWEI KICKERS
-  Version 0.3, 19.12.2026. Board drawn in the format of the scenario catalog.
-  Not yet measured with the new samples.
+  Version 0.4, 30.12.2026. Board drawn in the format of the scenario catalog.
+  Score delta measured in Gazebo: 5 runs without, 5 runs with samples.
 -->
 # 3vs3_corner_own
 
@@ -76,5 +76,19 @@ goalie contract broken.
 
 ## Score delta
 
-Evaluation pending. Score charts will be generated from recorded simulation
-traces (`world_trace`) after the baseline and few-shot runs.
+![score chart](score_chart.png)
+
+Tactical score from the kick of the corner to 4 s later (+ = good for blue),
+5 Gazebo runs without and 5 runs with the corner samples, 29./30.12.2026,
+qwen2.5:3b, num_ctx 8192, referee by the rules (the corner ends when the ball
+is played, at most 30 s). Band = min to max of the runs, line = mean; a run
+ends at its goal, so later means only count runs without a goal.
+
+| Samples | kick | +1 s | +2 s | +3 s | +4 s |
+| --- | --- | --- | --- | --- | --- |
+| without | +5.96 | +3.45 | +6.42 | +7.35 | +7.35 |
+| with | +5.95 | +4.33 | +7.03 | +7.31 | +7.36 |
+
+Result: hardly any difference. With samples the mean is 0.6 to 0.9 higher
+1-2 s after the kick; both series end near +7.4. Goals for blue within 4 s:
+2 without, 1 with samples.

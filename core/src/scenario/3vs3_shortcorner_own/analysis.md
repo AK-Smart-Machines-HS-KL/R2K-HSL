@@ -1,9 +1,9 @@
 <!--
   Scenario 3vs3_shortcorner_own: situation-dependent few-shot samples for set pieces
   Author: Donald Richter Donchi, HS Kaiserslautern, R-ZWEI KICKERS
-  Version 0.3, 19.12.2026. Board drawn in the format of the scenario catalog.
+  Version 0.4, 30.12.2026. Board drawn in the format of the scenario catalog.
+  Score delta measured in Gazebo: 5 runs without, 5 runs with samples.
   Generalisation test: this layout must not appear in any few-shot sample.
-  Not yet measured with the new samples.
 -->
 # 3vs3_shortcorner_own
 
@@ -77,5 +77,20 @@ goalie contract broken.
 
 ## Score delta
 
-Evaluation pending. Score charts will be generated from recorded simulation
-traces (`world_trace`) after the baseline and few-shot runs.
+![score chart](score_chart.png)
+
+Tactical score from the kick of the corner to 4 s later (+ = good for blue),
+5 Gazebo runs without and 5 runs with the corner samples, 29./30.12.2026,
+qwen2.5:3b, num_ctx 8192, referee by the rules (the corner ends when the ball
+is played, at most 30 s). Band = min to max of the runs, line = mean; a run
+ends at its goal, so later means only count runs without a goal.
+
+| Samples | kick | +1 s | +2 s | +3 s | +4 s |
+| --- | --- | --- | --- | --- | --- |
+| without | +5.17 | +5.21 | +4.38 | +4.27 | +3.98 |
+| with | +5.16 | +6.08 | +6.15 | +6.08 | +4.65 |
+
+Result: with samples the mean is 0.9 to 1.8 higher 1-3 s after the kick, and
+blue scored twice within 4 s (once without samples). This is not yet proof of
+generalisation: in the Phase 1 text test the AI did not choose the short
+corner for this layout in any of 5 answers.
