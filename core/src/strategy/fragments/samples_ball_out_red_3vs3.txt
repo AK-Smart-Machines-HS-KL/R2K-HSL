@@ -1,37 +1,23 @@
---- EXAMPLE 1: OPPONENT THROW-IN - UPPER SIDELINE ---
-INPUT: {
-  "match_state": {"status": "ball_out", "restart_team": "red"},
-  "soccer_ball": {"x": 0.5, "y": 2.8},
-  "blue_1": {"x": -4.0, "y": 0.0},
-  "blue_2": {"x": -0.5, "y": 1.0},
-  "blue_3": {"x": -1.5, "y": -0.5},
-  "red_1": {"x": 0.4, "y": 2.6},
-  "red_2": {"x": 1.5, "y": 1.0},
-  "red_3": {"x": 2.5, "y": -1.0}
-}
+--- EXAMPLE 1: DEFEND RED KICK-IN - UPPER SIDELINE, BLUE HALF (3vs3) ---
+INPUT: {"match_state": {"status": "ball_out", "restart_team": "red"}, "soccer_ball": {"x": -1.0, "y": 3.0}, "blue_1": {"x": -4.2, "y": 0.3}, "blue_2": {"x": -1.0, "y": 1.0}, "blue_3": {"x": -2.8, "y": 0.6}, "red_1": {"x": 4.2, "y": 0.0}, "red_2": {"x": -0.2, "y": 2.5}, "red_3": {"x": -2.2, "y": 1.4}}
 OUTPUT: {
+  "analysis": "Red kick-in on the upper sideline at (-1.0, 3.0) in the blue half. red_2 takes it; red_3 at (-2.2, 1.4) is the free attacker near the blue goal.",
+  "oracle": "blue_3 stands on the goal side of red_3, blue_2 moves back to (-1.9, 0.8), 2.4 m from the ball, and closes the middle, blue_1 covers the ball side of the goal; no blue bot is closer than 2 m.",
   "assignments": {
-    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
-    "blue_2": {"role": "defender", "action": "Move", "x": 0.0, "y": 1.6},
-    "blue_3": {"role": "defender", "action": "Move", "x": -1.0, "y": 0.2}
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.2, "y": 0.6},
+    "blue_2": {"role": "defender", "action": "Move", "x": -1.9, "y": 0.8},
+    "blue_3": {"role": "defender", "action": "Move", "x": -2.8, "y": 1.0}
   }
 }
 
---- EXAMPLE 2: OPPONENT THROW-IN - LOWER SIDELINE ---
-INPUT: {
-  "match_state": {"status": "ball_out", "restart_team": "red"},
-  "soccer_ball": {"x": -1.5, "y": -2.8},
-  "blue_1": {"x": -4.0, "y": 0.0},
-  "blue_2": {"x": -2.0, "y": -1.2},
-  "blue_3": {"x": -1.0, "y": 0.5},
-  "red_1": {"x": -1.4, "y": -2.6},
-  "red_2": {"x": -0.5, "y": -1.0},
-  "red_3": {"x": 1.0, "y": 1.0}
-}
+--- EXAMPLE 2: DEFEND RED KICK-IN - LOWER SIDELINE, RED HALF (3vs3) ---
+INPUT: {"match_state": {"status": "ball_out", "restart_team": "red"}, "soccer_ball": {"x": 1.0, "y": -3.0}, "blue_1": {"x": -4.0, "y": 0.0}, "blue_2": {"x": 0.8, "y": -0.9}, "blue_3": {"x": -1.2, "y": -0.4}, "red_1": {"x": 4.1, "y": 0.0}, "red_2": {"x": 1.6, "y": -2.4}, "red_3": {"x": -0.4, "y": -1.2}}
 OUTPUT: {
+  "analysis": "Red kick-in on the lower sideline at (1.0, -3.0) in the red half. red_2 takes it; red_3 at (-0.4, -1.2) is the free attacker.",
+  "oracle": "blue_3 stands on the goal side of red_3, blue_2 moves back to (0.4, -0.7), 2.4 m from the ball, and closes the middle, blue_1 covers the ball side of the goal; no blue bot is closer than 2 m.",
   "assignments": {
-    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": 0.0},
-    "blue_2": {"role": "defender", "action": "Move", "x": -2.0, "y": -1.7},
-    "blue_3": {"role": "defender", "action": "Move", "x": -1.0, "y": -0.2}
+    "blue_1": {"role": "goalie", "action": "Move", "x": -4.0, "y": -0.85},
+    "blue_2": {"role": "defender", "action": "Move", "x": 0.4, "y": -0.7},
+    "blue_3": {"role": "defender", "action": "Move", "x": -0.9, "y": -0.9}
   }
 }
