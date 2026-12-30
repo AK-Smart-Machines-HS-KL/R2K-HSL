@@ -3,6 +3,104 @@
 > For full history (2026-07-13 to 2026-08-02), see `SESSION_CHANGELOG_archive.md`.
 > Compressed on 2026-08-05. Key findings are in the power files and `LESSONS_LEARNED.md`.
 
+## 2026-12-30 — Corner measurement series, rule-based corner end, kick-in samples
+
+**Goal:** Finish card 3 (corner): align rules and samples with the boards, let
+the referee wait for the AI at the corner, measure per board 5 runs without
+and 5 with samples. Start card 6 (kick-in) with rules and samples. Covers the
+sessions of 2026-12-28 (evening) to 2026-12-30. AI session with Claude; I ran
+and checked every step myself on the loan laptop (`qwen2.5:3b`, `num_ctx`
+8192, `--explain`). Author: Donald Richter Donchi (student project
+"situation-dependent few-shot samples", Advanced Robotics WS 26/27).
+
+**Done:**
+- Corner rules and samples aligned with the boards (commit `d9f8e50`,
+  2026-12-28): goalkeeper on the goal line between the posts (y ±0.85);
+  receiving point only on a free line (no red bot within 0.5 m); the receiver
+  of the long corner starts together with the taker. 40 tests passed.
+- Referee (commits `b76399f`, `e4073af`, `ec3c64b`): new `restart_rules.py`
+  and `tests/test_restart_rules.py`. The corner ends when the ball is played
+  (moved 0.2 m) or after 30 s; the opponent stays frozen until then. Kick-in,
+  goal kick and kickoff keep the team behaviour (0.3 m / 5 s). Run
+  `3vs3_corner_own_strat_aggro_20261229_080720`: the corner lasts 8.4 s and
+  ends with the kick. Tests: 57 passed after `b76399f`, 19 referee tests
+  after `ec3c64b`.
+- Corner rules and samples version 2 (commit `7e7544f`): short corner when no
+  red bot is within 1 m of the near post (4.5, ±0.9), else long corner; target
+  1 to 4 m from the ball, never on a line; only the taker kicks; no direct
+  shot from the corner flag; example 2 is a long corner at the upper flag.
+- Phase 1 corner (text answers, 5 per board and condition, rated against the
+  expert analysis): version 1 with samples 6 of 15 correct, without 0 of 15
+  (`corner_probe_20261229_091736`); version 2 with samples 8 of 15 correct,
+  EE 3 correct and 2 acceptable, EK 0 of 5 (`corner_probe_20261229_123256`).
+- Phase 2 corner in Gazebo: per board EE, EG, EK 5 runs without and 5 with
+  samples, 60 s each (30 runs, run IDs in the series files of 2026-12-29/30).
+  The AI strategy arrived before the kick in all 30 runs. EG with samples:
+  no goal against (1 without), score from the kick to 4 s later -0.10
+  instead of -2.30. EE and EK: no clear difference.
+- `score_chart.png` and Score delta section in the `analysis.md` of the three
+  corner boards (commits `ff056a0`, `63e3153`): score from the kick to 4 s
+  later, band min to max and mean, 5 runs without vs. 5 with samples. EG
+  1 s after the kick: -2.46 with samples, -7.64 without.
+- Kick-in rules and samples (commit `69535fb`): own kick-in, the closest bot
+  runs behind the ball (at most 1 m outside) and passes 1 to 4 m on a free
+  line to a different bot; blue_1 never takes it. Opponent kick-in: no Kick,
+  about 2.4 m from the ball, one bot covers the free attacker. Phase 1
+  (`kickin_probe_20261230_060322`, boards WE and WG): with samples 8 correct,
+  2 acceptable, 0 wrong of 10 (old samples 1 / 1 / 8); without samples 0 of
+  10 correct. 273 tests passed.
+- Kick-in pilot in Gazebo (runs `3vs3_kickin_own_strat_aggro_20261230_061329`,
+  `3vs3_kickin_opp_strat_aggro_20261230_061449`): the kick-in ends after
+  4.9 s by the 5 s timer; the AI strategy arrives 7.8 s and 6.8 s after the
+  whistle. The ball stays on the sideline and the next kick-in follows.
+
+**Decisions:**
+- Corner end by the rules (ball played) instead of 0.3 m / 5 s: the corner
+  ended after 5.0 s while the AI answer came after 4.76 s and 6.36 s (runs of
+  2026-12-28). Time limit 30 s as in the HL Laws of the Game 2025; for a
+  short time 45 s (`FreeKickTime = 45` in the HSL rules draft, `e4073af`),
+  back to 30 s by the team decision below.
+- Team decision 2026-12-29: change the timer only for the corner (30 s or
+  ball played), iterative, no global changes; Gazebo is not paused, so the
+  thinking time of the AI stays part of the measurement.
+- `score_chart.png` starts at the kick, not at the start of the trace: the
+  team tool `tools/gen_score_chart.py` plots the first 4 s, which in a set
+  piece is the wait before the kick.
+- Kick-in samples: an intermediate version mixed up taker and receiver
+  (board WE 0 of 5 correct), so the analysis of each example now names
+  taker, receiver and the target distance.
+
+**Files touched:**
+- core/src/restart_rules.py (new), core/src/referee_node.py
+- core/src/tests/test_restart_rules.py (new)
+- core/src/strategy/fragments/rules_corner_kick_in.txt,
+  samples_corner_kick_in_blue_3vs3.txt, samples_corner_kick_in_red_3vs3.txt
+- core/src/strategy/fragments/rules_ball_out.txt,
+  samples_ball_out_blue_3vs3.txt, samples_ball_out_red_3vs3.txt
+- core/src/scenario/3vs3_corner_own/, 3vs3_corner_opp/,
+  3vs3_shortcorner_own/ (`score_chart.png`, `analysis.md`)
+- core/docs/SESSION_CHANGELOG.md
+
+**Files deleted:** none
+
+**Not yet done:**
+- Kick-in series in Gazebo (5 without, 5 with samples per board): the
+  referee ends the kick-in before the AI answer arrives.
+- Traces of the 30 corner runs to external storage (Seafile or lab disk).
+- The measurement scripts (probe, series runner, summary, score chart) are
+  still outside the repository.
+
+**Next:**
+- Ask the team whether the kick-in may end by the rules like the corner;
+  then the kick-in series.
+- Card 7 (kickoff): boards, rules and samples for blue and red.
+
+**Blockers:**
+- Kick-in: the referee ends the restart before the AI strategy arrives.
+
+---
+
+
 ## 2026-12-28 — Kickoff after a goal; context size of the match requests
 
 **Goal:** Close card 2 (evaluator): load the kickoff fragments after a goal
