@@ -1,0 +1,940 @@
+ros2 topic echo /fall_down
+fall_down_state: 0
+is_recovery_available: false
+---
+fall_down_state: 0
+is_recovery_available: false
+---
+fall_down_state: 0
+is_recovery_available: false
+---
+fall_down_state: 0
+is_recovery_available: false
+---
+fall_down_state: 0
+is_recovery_available: false
+---
+
+
+
+
+ros2 topic echo --once /low_state
+A message was lost!!!
+	total count change:1
+	total count: 1---
+imu_state:
+  rpy:
+  - -0.013027618639171124
+  - 0.48492440581321716
+  - -0.005145993083715439
+  gyro:
+  - 0.0006173967849463224
+  - -0.0001857956958701834
+  - -0.00038159091491252184
+  acc:
+  - -4.559826850891113
+  - -0.12288138270378113
+  - 8.660221099853516
+motor_state_parallel:
+- mode: 0
+  q: 0.01005309633910656
+  dq: -0.0004914332530461252
+  ddq: 0.0
+  tau_est: -0.006039999425411224
+  temperature: 31
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.8702211380004883
+  dq: -0.00031091872369870543
+  ddq: 0.0
+  tau_est: 0.006039999425411224
+  temperature: 30
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.3673996031284332
+  dq: -0.03990853950381279
+  ddq: 0.0
+  tau_est: 0.0029908139258623123
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.591170072555542
+  dq: 0.013638613745570183
+  ddq: 0.0
+  tau_est: 0.0
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.12540675699710846
+  dq: -0.0019682934507727623
+  ddq: 0.0
+  tau_est: 0.013245033100247383
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.7838881015777588
+  dq: -0.009327146224677563
+  ddq: 0.0
+  tau_est: -0.006836146116256714
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.2573331296443939
+  dq: -0.017449714243412018
+  ddq: 0.0
+  tau_est: -0.009399700909852982
+  temperature: 30
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.4404518604278564
+  dq: -0.001451929216273129
+  ddq: 0.0
+  tau_est: 0.008545182645320892
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.11735311150550842
+  dq: 0.004275396466255188
+  ddq: 0.0
+  tau_est: -0.006836146116256714
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.03106405958533287
+  dq: 0.005365277174860239
+  ddq: 0.0
+  tau_est: 0.003418073058128357
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.872091293334961
+  dq: -0.0024146984796971083
+  ddq: 0.0
+  tau_est: -0.20945054292678833
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.28744181990623474
+  dq: -0.0008338080951943994
+  ddq: 0.0
+  tau_est: 0.11897435784339905
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2580682039260864
+  dq: 0.0041131507605314255
+  ddq: 0.0
+  tau_est: 0.10351648926734924
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5724040865898132
+  dq: -0.010463428683578968
+  ddq: 0.0
+  tau_est: 0.029084250330924988
+  temperature: 25
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.308041512966156
+  dq: -0.0017689367523416877
+  ddq: 0.0
+  tau_est: -0.03450549766421318
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.0020981156267225742
+  dq: 0.006021138280630112
+  ddq: 0.0
+  tau_est: -0.0575091615319252
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.9010833501815796
+  dq: -0.0026346754748374224
+  ddq: 0.0
+  tau_est: -0.20945054292678833
+  temperature: 30
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2782863974571228
+  dq: -0.012051918543875217
+  ddq: 0.0
+  tau_est: -0.016996337100863457
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5975814461708069
+  dq: 0.0043336618691682816
+  ddq: 0.0
+  tau_est: 0.01150183193385601
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.019874930381775
+  dq: 0.005507924128323793
+  ddq: 0.0
+  tau_est: -0.08725275099277496
+  temperature: 25
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.048256658017635345
+  dq: 0.009736152365803719
+  ddq: 0.0
+  tau_est: 0.31054946780204773
+  temperature: 26
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.30422675609588623
+  dq: 0.0145687535405159
+  ddq: 0.0
+  tau_est: 0.14952382445335388
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+motor_state_serial:
+- mode: 0
+  q: 0.01005309633910656
+  dq: -0.0004914332530461252
+  ddq: 0.0
+  tau_est: -0.006039999425411224
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.8702211380004883
+  dq: -0.00031091872369870543
+  ddq: 0.0
+  tau_est: 0.006039999425411224
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.3673996031284332
+  dq: -0.03990853950381279
+  ddq: 0.0
+  tau_est: 0.0029908139258623123
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.591170072555542
+  dq: 0.013638613745570183
+  ddq: 0.0
+  tau_est: 0.0
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.12540675699710846
+  dq: -0.0019682934507727623
+  ddq: 0.0
+  tau_est: 0.013245033100247383
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.7838881015777588
+  dq: -0.009327146224677563
+  ddq: 0.0
+  tau_est: -0.006836146116256714
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.2573331296443939
+  dq: -0.017449714243412018
+  ddq: 0.0
+  tau_est: -0.009399700909852982
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.4404518604278564
+  dq: -0.001451929216273129
+  ddq: 0.0
+  tau_est: 0.008545182645320892
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.11735311150550842
+  dq: 0.004275396466255188
+  ddq: 0.0
+  tau_est: -0.006836146116256714
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.03106405958533287
+  dq: 0.005365277174860239
+  ddq: 0.0
+  tau_est: 0.003418073058128357
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.872091293334961
+  dq: -0.0024146984796971083
+  ddq: 0.0
+  tau_est: -0.20945054292678833
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.28744181990623474
+  dq: -0.0008338080951943994
+  ddq: 0.0
+  tau_est: 0.11897435784339905
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2580682039260864
+  dq: 0.0041131507605314255
+  ddq: 0.0
+  tau_est: 0.10351648926734924
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5724040865898132
+  dq: -0.010463428683578968
+  ddq: 0.0
+  tau_est: 0.029084250330924988
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.17442797124385834
+  dq: -0.0020636417903006077
+  ddq: 0.0
+  tau_est: 0.07809227705001831
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2582346796989441
+  dq: 0.007323681842535734
+  ddq: 0.0
+  tau_est: -0.016942037269473076
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.9010833501815796
+  dq: -0.0026346754748374224
+  ddq: 0.0
+  tau_est: -0.20945054292678833
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2782863974571228
+  dq: -0.012051918543875217
+  ddq: 0.0
+  tau_est: -0.016996337100863457
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5975814461708069
+  dq: 0.0043336618691682816
+  ddq: 0.0
+  tau_est: 0.01150183193385601
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.019874930381775
+  dq: 0.005507924128323793
+  ddq: 0.0
+  tau_est: -0.08725275099277496
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.19410304725170135
+  dq: -0.014346398413181305
+  ddq: 0.0
+  tau_est: -0.38492217659950256
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.32200926542282104
+  dq: -0.0018978803418576717
+  ddq: 0.0
+  tau_est: 0.1687745749950409
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+---
+
+
+ros2 topic echo --once /low_state
+imu_state:
+  rpy:
+  - -0.013498003594577312
+  - 0.4846609830856323
+  - -0.0055323815904557705
+  gyro:
+  - 0.0005299232434481382
+  - -0.001299349358305335
+  - 0.0010084115201607347
+  acc:
+  - -4.557215690612793
+  - -0.1421007215976715
+  - 8.634593963623047
+motor_state_parallel:
+- mode: 0
+  q: 0.01005309633910656
+  dq: -3.519071833579801e-05
+  ddq: 0.0
+  tau_est: -0.0012299995869398117
+  temperature: 32
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.8702211380004883
+  dq: 0.0005453595076687634
+  ddq: 0.0
+  tau_est: 0.006039999425411224
+  temperature: 31
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.36701610684394836
+  dq: 0.0019048689864575863
+  ddq: 0.0
+  tau_est: 0.005981627851724625
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.591170072555542
+  dq: -0.0033880320843309164
+  ddq: 0.0
+  tau_est: 0.011535996571183205
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.12540675699710846
+  dq: -0.01742972992360592
+  ddq: 0.0
+  tau_est: 0.005127109587192535
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.7838881015777588
+  dq: -0.009862068109214306
+  ddq: 0.0
+  tau_est: 0.0
+  temperature: 30
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.2573331296443939
+  dq: -0.012533750385046005
+  ddq: 0.0
+  tau_est: 0.005981627851724625
+  temperature: 31
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.4404518604278564
+  dq: -0.00830470584332943
+  ddq: 0.0
+  tau_est: -0.0025635547935962677
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.11735311150550842
+  dq: -0.011227673850953579
+  ddq: 0.0
+  tau_est: 0.0072634052485227585
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.03106405958533287
+  dq: 0.008182240650057793
+  ddq: 0.0
+  tau_est: 0.0038453321903944016
+  temperature: 29
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.872091293334961
+  dq: -0.007253801915794611
+  ddq: 0.0
+  tau_est: 0.3490842580795288
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.28744181990623474
+  dq: -0.006759339477866888
+  ddq: 0.0
+  tau_est: -0.2889377176761627
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2580682039260864
+  dq: 0.003877615090459585
+  ddq: 0.0
+  tau_est: 0.24153847992420197
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5724040865898132
+  dq: -0.0034453184343874454
+  ddq: 0.0
+  tau_est: 0.029084250330924988
+  temperature: 26
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.308041512966156
+  dq: -0.004720191936939955
+  ddq: 0.0
+  tau_est: 0.03450549766421318
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.0020981156267225742
+  dq: 0.00043946789810433984
+  ddq: 0.0
+  tau_est: -0.0575091615319252
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.9010833501815796
+  dq: 0.005469853989779949
+  ddq: 0.0
+  tau_est: 0.3490842580795288
+  temperature: 31
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2782863974571228
+  dq: -0.007890824228525162
+  ddq: 0.0
+  tau_est: -0.2549450397491455
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5971999764442444
+  dq: -0.002919221995398402
+  ddq: 0.0
+  tau_est: 0.03450549766421318
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.019874930381775
+  dq: 0.0016856632428243756
+  ddq: 0.0
+  tau_est: -0.14542125165462494
+  temperature: 25
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.048256658017635345
+  dq: 0.005219327285885811
+  ddq: 0.0
+  tau_est: 0.24153847992420197
+  temperature: 27
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.30422675609588623
+  dq: 0.004701320081949234
+  ddq: 0.0
+  tau_est: -0.2875458002090454
+  temperature: 28
+  lost: 0
+  reserve:
+  - 0
+  - 0
+motor_state_serial:
+- mode: 0
+  q: 0.01005309633910656
+  dq: -3.519071833579801e-05
+  ddq: 0.0
+  tau_est: -0.0012299995869398117
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.8702211380004883
+  dq: 0.0005453595076687634
+  ddq: 0.0
+  tau_est: 0.006039999425411224
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.36701610684394836
+  dq: 0.0019048689864575863
+  ddq: 0.0
+  tau_est: 0.005981627851724625
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.591170072555542
+  dq: -0.0033880320843309164
+  ddq: 0.0
+  tau_est: 0.011535996571183205
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.12540675699710846
+  dq: -0.01742972992360592
+  ddq: 0.0
+  tau_est: 0.005127109587192535
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.7838881015777588
+  dq: -0.009862068109214306
+  ddq: 0.0
+  tau_est: 0.0
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.2573331296443939
+  dq: -0.012533750385046005
+  ddq: 0.0
+  tau_est: 0.005981627851724625
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.4404518604278564
+  dq: -0.00830470584332943
+  ddq: 0.0
+  tau_est: -0.0025635547935962677
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.11735311150550842
+  dq: -0.011227673850953579
+  ddq: 0.0
+  tau_est: 0.0072634052485227585
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.03106405958533287
+  dq: 0.008182240650057793
+  ddq: 0.0
+  tau_est: 0.0038453321903944016
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.872091293334961
+  dq: -0.007253801915794611
+  ddq: 0.0
+  tau_est: 0.3490842580795288
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -0.28744181990623474
+  dq: -0.006759339477866888
+  ddq: 0.0
+  tau_est: -0.2889377176761627
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2580682039260864
+  dq: 0.003877615090459585
+  ddq: 0.0
+  tau_est: 0.24153847992420197
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5724040865898132
+  dq: -0.0034453184343874454
+  ddq: 0.0
+  tau_est: 0.029084250330924988
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.17442797124385834
+  dq: 0.0026130666956305504
+  ddq: 0.0
+  tau_est: 0.008074569515883923
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2582346796989441
+  dq: 0.003922855947166681
+  ddq: 0.0
+  tau_est: -0.053340062499046326
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: -1.9010833501815796
+  dq: 0.005469853989779949
+  ddq: 0.0
+  tau_est: 0.3490842580795288
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.2782863974571228
+  dq: -0.007890824228525162
+  ddq: 0.0
+  tau_est: -0.2549450397491455
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.5971999764442444
+  dq: -0.002919221995398402
+  ddq: 0.0
+  tau_est: 0.03450549766421318
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 1.019874930381775
+  dq: 0.0016856632428243756
+  ddq: 0.0
+  tau_est: -0.14542125165462494
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.19410304725170135
+  dq: -0.005375984590500593
+  ddq: 0.0
+  tau_est: 0.09246835857629776
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+- mode: 0
+  q: 0.32200926542282104
+  dq: 0.0015078277792781591
+  ddq: 0.0
+  tau_est: 0.2692164182662964
+  temperature: 0
+  lost: 0
+  reserve:
+  - 0
+  - 0
+---
+

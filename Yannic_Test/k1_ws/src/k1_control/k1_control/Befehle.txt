@@ -1,0 +1,45 @@
+Build-Befehl:
+colcon build --symlink-install
+
+bash-install
+source install/setup.bash
+
+
+MuJoCo-Simulation starten:
+ros2 run k1_control k1_sim 
+
+Tanz-Choreografie starten:
+ros2 run k1_control k1_dance
+
+Altes PD-Stand-Testskript starten:
+ros2 run k1_control k1_test
+
+Roboter auf Startposition zurücksetzen (Reset):
+ros2 service call /reset_sim std_srvs/srv/Empty
+
+
+Modus auf DAMPING (0) schalten (weich / schlaff):
+ros2 topic pub --once /LocoApiTopicReq booster_msgs/msg/RpcReqMsg "{uuid: 'cmd_damp', header: '{\"api_id\": 2000}', body: '{\"mode\": 0}'}"
+
+Modus auf PREPARE (1) schalten (aufrecht & steif halten):
+ros2 topic pub --once /LocoApiTopicReq booster_msgs/msg/RpcReqMsg "{uuid: 'cmd_prep', header: '{\"api_id\": 2000}', body: '{\"mode\": 1}'}"
+
+Modus auf CUSTOM (3) schalten (bereit für /joint_ctrl):
+ros2 topic pub --once /LocoApiTopicReq booster_msgs/msg/RpcReqMsg "{uuid: 'cmd_cust', header: '{\"api_id\": 2000}', body: '{\"mode\": 3}'}"
+
+
+Alle laufenden Nodes anzeigen:
+ros2 node list
+
+Alle aktiven Topics anzeigen:
+ros2 topic list
+
+Aktuelle Sensor- & Gelenkdaten einmalig auslesen:
+ros2 topic echo --once /low_state
+
+Sturz-Status prüfen (0 = aufrecht, 1 = gefallen):
+ros2 topic echo --once /fall_down
+
+
+Knoten- und Topic-Verbindungen grafisch anzeigen:
+rqt_graph

@@ -1,0 +1,30 @@
+{"event": "custom_engaged", "state": "PREPARING", "t": 971075.385}
+{"event": null, "t": 971075.385, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971075.475, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971075.575, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971075.675, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 971075.775, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 971075.895, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 971075.995, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 971076.103, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971076.195, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971076.295, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971076.395, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 971076.495, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.004, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 971076.595, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.014, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 971076.695, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.008, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 971076.795, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.006, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971076.895, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.01, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971076.995, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.012, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.095, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.01, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.195, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.006, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.295, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.395, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.009, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.495, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.017, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.595, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.025, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.695, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.032, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.8, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.037, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971077.896, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.039, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971078.016, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.04, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 971078.116, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.04, "roll": 0.002, "temp_max": 30}
+{"event": "damping", "ok": false, "message": "ChangeMode: no response", "state": "IDLE"}

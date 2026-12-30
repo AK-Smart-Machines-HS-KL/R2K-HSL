@@ -1,0 +1,29 @@
+{"event": "custom_engaged", "state": "PREPARING", "t": 972306.685}
+{"event": null, "t": 972306.685, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972306.783, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972306.883, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972306.984, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 972307.083, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 972307.183, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 972307.284, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": -0.0, "temp_max": 30}
+{"event": null, "t": 972307.383, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972307.485, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972307.583, "state": "PREPARING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972307.687, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.001, "roll": 0.0, "temp_max": 30}
+{"event": null, "t": 972307.783, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.005, "roll": -0.002, "temp_max": 30}
+{"event": null, "t": 972307.883, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.014, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972307.983, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.007, "roll": 0.003, "temp_max": 30}
+{"event": null, "t": 972308.083, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.004, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972308.184, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.009, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972308.289, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.01, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972308.383, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.008, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972308.483, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": -0.004, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972308.587, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.002, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972308.703, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.011, "roll": 0.001, "temp_max": 30}
+{"event": null, "t": 972308.803, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.019, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972308.907, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.027, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972309.007, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.032, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972309.103, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.037, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972309.203, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.039, "roll": 0.002, "temp_max": 30}
+{"event": null, "t": 972309.304, "state": "PLAYING", "cmd": {"vx": 0.0, "vy": 0.0, "vyaw": 0.0}, "pitch": 0.041, "roll": 0.002, "temp_max": 30}
+{"event": "damping", "ok": false, "message": "ChangeMode: no response", "state": "IDLE"}

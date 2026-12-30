@@ -1,0 +1,201 @@
+{
+  "ok": true,
+  "started_wall": "2026-12-27T18:45:29",
+  "base": "http://127.0.0.1:8077",
+  "policy": "Walk",
+  "args": {
+    "base": "http://127.0.0.1:8077",
+    "policy": "Walk",
+    "stand_seconds": 10.0,
+    "walk_seconds": 3.0,
+    "settle_seconds": 0.6,
+    "sample_hz": 20.0,
+    "play_timeout": 15.0,
+    "log_dir": "/mnt/c/Users/Yannic/Desktop/R2K-HSL/Yannic_Test/mujoco_sim_bridge/logs",
+    "no_reset": false,
+    "max_attempts": 4
+  },
+  "jsonl": "demo_20261227_184529.jsonl",
+  "attempts": [
+    {
+      "attempt": 1,
+      "reset": {
+        "ok": true,
+        "message": "sim reset: prepare pose, mode=kDamping"
+      },
+      "arm_to_playing_s": 1.13,
+      "run_id": "Walk_20261227_184529",
+      "stand_s": 10.03,
+      "walk_s": 3.0,
+      "damp_to_idle_s": 0.19,
+      "final_state": "IDLE",
+      "duration_s": 15.45,
+      "ok": true,
+      "clock_jumps_in_attempt": []
+    }
+  ],
+  "phases": {
+    "load": {
+      "samples": 1,
+      "duration_s": 0.0,
+      "max_abs_roll_rad": 0.0,
+      "max_abs_pitch_rad": 0.001,
+      "low_state_hz": {
+        "min": 83.6,
+        "mean": 83.6,
+        "max": 83.6
+      },
+      "loop_hz": null,
+      "cmd_vx_max": 0.0,
+      "states_seen": [
+        "IDLE"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "reset": {
+      "samples": 8,
+      "duration_s": 0.35,
+      "max_abs_roll_rad": 0.0,
+      "max_abs_pitch_rad": 0.002,
+      "low_state_hz": {
+        "min": 82.2,
+        "mean": 82.9,
+        "max": 83.7
+      },
+      "loop_hz": {
+        "min": 48.4,
+        "mean": 49.61,
+        "max": 50.1
+      },
+      "cmd_vx_max": 0.0,
+      "states_seen": [
+        "IDLE"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "arm": {
+      "samples": 21,
+      "duration_s": 1.02,
+      "max_abs_roll_rad": 0.0,
+      "max_abs_pitch_rad": 0.001,
+      "low_state_hz": {
+        "min": 81.9,
+        "mean": 83.3,
+        "max": 84.8
+      },
+      "loop_hz": {
+        "min": 47.9,
+        "mean": 50.06,
+        "max": 52.8
+      },
+      "cmd_vx_max": 0.0,
+      "states_seen": [
+        "PREPARING"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "stand": {
+      "samples": 199,
+      "duration_s": 10.0,
+      "max_abs_roll_rad": 0.008,
+      "max_abs_pitch_rad": 0.047,
+      "low_state_hz": {
+        "min": 83.4,
+        "mean": 87.26,
+        "max": 91.7
+      },
+      "loop_hz": {
+        "min": 37.4,
+        "mean": 49.37,
+        "max": 55.7
+      },
+      "cmd_vx_max": 0.0,
+      "states_seen": [
+        "PLAYING"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "walk": {
+      "samples": 59,
+      "duration_s": 2.97,
+      "max_abs_roll_rad": 0.013,
+      "max_abs_pitch_rad": 0.071,
+      "low_state_hz": {
+        "min": 85.6,
+        "mean": 88.56,
+        "max": 92.4
+      },
+      "loop_hz": {
+        "min": 45.1,
+        "mean": 49.81,
+        "max": 52.6
+      },
+      "cmd_vx_max": 1.0,
+      "states_seen": [
+        "PLAYING"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "settle": {
+      "samples": 12,
+      "duration_s": 0.56,
+      "max_abs_roll_rad": 0.018,
+      "max_abs_pitch_rad": 0.062,
+      "low_state_hz": {
+        "min": 90.9,
+        "mean": 91.42,
+        "max": 92.0
+      },
+      "loop_hz": {
+        "min": 49.9,
+        "mean": 50.7,
+        "max": 53.1
+      },
+      "cmd_vx_max": 0.9,
+      "states_seen": [
+        "PLAYING"
+      ],
+      "faults_seen": [],
+      "warnings_seen": []
+    },
+    "damp": {
+      "samples": 3,
+      "duration_s": 0.12,
+      "max_abs_roll_rad": 0.045,
+      "max_abs_pitch_rad": 0.094,
+      "low_state_hz": {
+        "min": 88.7,
+        "mean": 89.47,
+        "max": 90.8
+      },
+      "loop_hz": {
+        "min": 32.2,
+        "mean": 38.13,
+        "max": 50.0
+      },
+      "cmd_vx_max": 0.0,
+      "states_seen": [
+        "FAULT",
+        "IDLE"
+      ],
+      "faults_seen": [
+        "damp"
+      ],
+      "warnings_seen": [
+        "commands zeroed \u2014 policy keeps balancing in place"
+      ]
+    }
+  },
+  "sample_count": 304,
+  "ok_attempt": 1,
+  "ok_attempt_max_sample_gap_s": 0.107,
+  "overall_max_sample_gap_s": 0.107,
+  "clock_jumps": [],
+  "run_id": "Walk_20261227_184529",
+  "finished_wall": "2026-12-27T18:45:44"
+}
