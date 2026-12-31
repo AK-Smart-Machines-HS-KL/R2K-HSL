@@ -6,6 +6,10 @@ Changes:
              HSL rules (ball played or time limit), see restart_rules.py;
              before, it ended when a bot of the restart team was within 0.3 m
              of the ball, or after 5 s. All other restarts are unchanged.
+  2026-12-31 (Donald Richter Donchi, project B2): the kick-in (ball_out) ends
+             by the same rule; the offending team stays frozen until the ball
+             is played (at most RESTART_TIME_LIMIT_S); before, the restart team
+             within 0.3 m of the ball or 5 s ended it.
 """
 import rclpy
 import json
@@ -158,7 +162,7 @@ class RefereeNode(Node):
             # 3. Last-touch tracking
             self._track_last_toucher(ball, entities)
             
-            # 3a. The corner kick ends by the rules: ball played or time limit
+            # 3a. Corner kick and kick-in end by the rules: ball played or time limit
             if self.status in RULE_BASED_RESTARTS and self.restart_start_time and self.restart_pos:
                 self.ball_placed, end_reason = rule_based_restart_step(
                     ball, self.restart_pos, self.ball_placed,
@@ -167,7 +171,8 @@ class RefereeNode(Node):
                     self._end_restart(end_reason)
             
             # 3b. Early restart termination: restart team touches the ball
-            if self.status in ("goal", "ball_out", "goal_kick") and self.restart_start_time and self.restart_team:
+            if (self.status in ("goal", "ball_out", "goal_kick") and self.status not in RULE_BASED_RESTARTS
+                    and self.restart_start_time and self.restart_team):
                 for bot_id, bot_pos in entities.items():
                     if bot_id == 'soccer_ball':
                         continue
@@ -497,11 +502,13 @@ class RefereeNode(Node):
         # Warp offending bot
         self._warp_bot(offender, warp_x, warp_y)
         
-        # Freeze all bots on offending team for 5 seconds
+        # Freeze all bots on the offending team: for a rule-based kick-in until
+        # the ball is played (at most RESTART_TIME_LIMIT_S), otherwise 5 s
+        freeze_s = RESTART_TIME_LIMIT_S if "ball_out" in RULE_BASED_RESTARTS else self.BALL_OUT_FREEZE_TIME
         now = time.time()
         for bot_id in entities:
             if offending_team in bot_id:
-                self.frozen_bots[bot_id] = now + self.BALL_OUT_FREEZE_TIME
+                self.frozen_bots[bot_id] = now + freeze_s
         
         # Place ball on the line
         ball_reset_x, ball_reset_y = self._clamp_ball_to_line(ball['x'], ball['y'], out_type)
@@ -529,7 +536,7 @@ class RefereeNode(Node):
         self.get_logger().info(
             f"📤 BALL OUT FOUL: {offender} pushed ball out. "
             f"Warped to ({warp_x:.1f},{warp_y:.1f}). "
-            f"{offending_team.upper()} frozen 5s. Restart: {restart_team}"
+            f"{offending_team.upper()} frozen up to {freeze_s:.0f}s. Restart: {restart_team}"
         )
     
     def _compute_warp_position(self, ball, offender_pos, out_type):

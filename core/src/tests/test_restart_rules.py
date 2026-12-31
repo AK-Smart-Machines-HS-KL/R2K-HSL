@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the rule-based end of corner kicks (restart_rules.py).
+"""Tests for the rule-based end of corner kicks and kick-ins (restart_rules.py).
 
 The referee tests at the end run RefereeNode with small ROS stand-ins, so they
 need no ROS installation.
@@ -7,6 +7,7 @@ need no ROS installation.
 Author: Donald Richter Donchi (project B2, R-ZWEI KICKERS)
 Version 1.0, 2026-12-29
 Version 1.1, 2026-12-29: corner kick only, 30 s; throw-in keeps team behaviour
+Version 1.2, 2026-12-31: the kick-in ends by the rules as well
 """
 
 import json
@@ -174,17 +175,47 @@ def test_goal_kick_keeps_team_behaviour(referee):
     assert node.status == "playing"  # restart team within 0.3 m ends it, as before
 
 
-def test_throw_in_keeps_team_behaviour(referee):
+KICK_IN_BALL = {"x": 2.0, "y": 3.0}
+KICK_IN_BOTS = {"blue_1": {"x": -4.0, "y": 0.0}, "blue_2": {"x": 2.1, "y": 3.0},
+                "red_1": {"x": 4.2, "y": 0.0}, "red_2": {"x": 1.7, "y": 0.9}}
+
+
+def _start_kick_in(node):
+    # Red pushed the ball over the upper sideline: blue kicks it in.
+    node.position_history = [(0.0, KICK_IN_BOTS)]
+    node.last_toucher = "red_2"
+    node._apply_ball_out_penalty({"x": 2.0, "y": 3.1}, "sideline")
+
+
+def test_referee_keeps_kick_in_with_taker_at_the_ball(referee):
     node, clock = referee
-    node.status = "ball_out"
-    node.restart_team = "blue"
-    node.restart_pos = {"x": 2.0, "y": 3.0}
-    node.restart_start_time = clock["now"]
+    _start_kick_in(node)
+    for step in range(80):  # 8 s, blue_2 stands 0.1 m from the ball
+        clock["now"] += 0.1
+        _frame(node, KICK_IN_BALL, KICK_IN_BOTS)
+    assert node.status == "ball_out"
+    assert node.frozen_bots["red_2"] > clock["now"]
+
+
+def test_referee_ends_kick_in_when_ball_is_played(referee):
+    node, clock = referee
+    _start_kick_in(node)
     clock["now"] += 0.1
-    _frame(node, {"x": 2.0, "y": 3.0}, {**BOTS, "blue_2": {"x": 2.1, "y": 3.0}})
-    assert node.status == "playing"  # restart team within 0.3 m ends it, as before
+    _frame(node, KICK_IN_BALL, KICK_IN_BOTS)
+    clock["now"] += 0.1
+    _frame(node, {"x": 2.2, "y": 2.6}, KICK_IN_BOTS)  # kicked: 0.45 m from the restart spot
+    assert node.status == "playing"
+    assert node.frozen_bots == {}
 
 
-def test_rule_based_restarts_are_corner_only():
+def test_referee_ends_kick_in_after_time_limit(referee):
+    node, clock = referee
+    _start_kick_in(node)
+    clock["now"] += RESTART_TIME_LIMIT_S + 0.5
+    _frame(node, KICK_IN_BALL, KICK_IN_BOTS)
+    assert node.status == "playing"
+
+
+def test_rule_based_restarts_are_corner_and_kick_in():
     from restart_rules import RULE_BASED_RESTARTS
-    assert RULE_BASED_RESTARTS == ("corner_kick_in",)
+    assert RULE_BASED_RESTARTS == ("corner_kick_in", "ball_out")
